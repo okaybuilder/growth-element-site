@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Element Newsletter</title>
+<meta name="description" content="Practical growth ideas from Growth Element, straight to your inbox.">
+<meta property="og:title" content="The Growth Element Newsletter">
+<meta property="og:description" content="Practical growth ideas from Growth Element, straight to your inbox.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://growthelement.ai/newsletter">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --deep:#0b2a20; --green:#0f3d2e; --teal:#2bb5a0; --mint:#9be8c8; --ink:#e9f5ef; --muted:#9fbfb2; }
+  * { box-sizing:border-box; margin:0; }
+  body { min-height:100vh; display:grid; place-items:center; padding:24px;
+    font-family:Inter,system-ui,sans-serif; color:var(--ink);
+    background: radial-gradient(1200px 600px at 50% 110%, #1d6b52 0%, transparent 60%), var(--deep); }
+  .card { width:100%; max-width:460px; padding:40px 36px; border-radius:20px; text-align:center;
+    background:linear-gradient(var(--green),var(--green)) padding-box,
+               linear-gradient(135deg,var(--teal),var(--mint)) border-box;
+    border:1.5px solid transparent; box-shadow:0 30px 80px rgba(0,0,0,.35); }
+  .logo { width:64px; height:64px; margin:0 auto 22px; border-radius:14px; display:grid; place-items:center;
+    font-weight:700; font-size:28px; letter-spacing:-1px; color:#fff;
+    background:radial-gradient(circle at 50% 120%, #2f9c78, #0f3d2e 70%) padding-box,
+               linear-gradient(135deg,var(--teal),var(--mint)) border-box; border:1.5px solid transparent; }
+  .eyebrow { font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--mint); }
+  h1 { font-size:28px; line-height:1.2; margin:10px 0 12px; font-weight:700; }
+  p.lead { color:var(--muted); line-height:1.55; font-size:15.5px; margin-bottom:26px; }
+  form { display:grid; gap:10px; }
+  input { width:100%; padding:14px 16px; border-radius:12px; border:1px solid #2a5a4a; background:#0b2a20;
+    color:var(--ink); font:inherit; font-size:15px; outline:none; transition:border-color .15s; }
+  input::placeholder { color:#6f9284; }
+  input:focus { border-color:var(--teal); }
+  button { padding:14px; border:0; border-radius:12px; font:inherit; font-weight:600; font-size:15.5px; cursor:pointer;
+    color:#06241a; background:linear-gradient(135deg,var(--teal),var(--mint)); transition:filter .15s, transform .05s; }
+  button:hover { filter:brightness(1.07); } button:active { transform:translateY(1px); }
+  button[disabled] { opacity:.6; cursor:wait; }
+  .hp { position:absolute; left:-9999px; }
+  .msg { min-height:20px; margin-top:12px; font-size:14px; }
+  .msg.err { color:#ffb4a8; }
+  .done h2 { font-size:24px; margin:6px 0 10px; }
+  .fine { margin-top:18px; font-size:12.5px; color:#7fa596; }
+  .fine a { color:var(--mint); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">Ge</div>
+    <div id="signup">
+      <div class="eyebrow">Growth Element Newsletter</div>
+      <h1>Growth ideas you can actually use</h1>
+      <p class="lead">Practical marketing, content and growth playbooks from the Growth Element team. No fluff, unsubscribe anytime.</p>
+      <form id="form" novalidate>
+        <input name="firstName" type="text" placeholder="First name" autocomplete="given-name" maxlength="80">
+        <input name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+        <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </div>
+    <div id="done" class="done" hidden>
+      <div class="eyebrow">You're in</div>
+      <h2>Thanks for subscribing 👋🏼</h2>
+      <p class="lead">Watch your inbox for the next issue from hello@mail.growthelement.ai.</p>
+    </div>
+    <p class="fine">Questions? <a href="mailto:info@growthelement.ai">info@growthelement.ai</a></p>
+  </main>
+<script>
+  const form = document.getElementById("form"), msg = document.getElementById("msg");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((data.email || "").trim())) {
+      msg.className = "msg err"; msg.textContent = "Please enter a valid email address."; return;
+    }
+    const btn = form.querySelector("button");
+    btn.disabled = true; btn.textContent = "Subscribing…"; msg.textContent = "";
+    try {
+      const r = await fetch("/.netlify/functions/subscribe", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(data) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || "Something went wrong. Please try again.");
+      document.getElementById("signup").hidden = true;
+      document.getElementById("done").hidden = false;
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = err.message;
+      btn.disabled = false; btn.textContent = "Subscribe";
+    }
+  });
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 # Regenerate pages locally with consolidate.py and commit the result.
 [build]
   publish = "dist"
+  functions = "netlify/functions"
 
 # Review tooling and older concept pages are never indexed, in review or after launch.
 [[headers]]

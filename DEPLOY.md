@@ -4,9 +4,14 @@
 
 - Review: https://growth-element-review.netlify.app (Netlify project `growth-element-review`,
   team Growth Element). Every push to `main` deploys here automatically.
-- Live domains growthelement.ai, www.growthelement.ai and growthelement.io are still served by
-  the separate Netlify project `polite-lebkuchen-a4d437` (older site, manual Drop deploys).
-  Don't move them until launch is approved.
+- Live domains growthelement.ai, www.growthelement.ai and growthelement.io are served by the
+  Netlify project `polite-lebkuchen-a4d437`, which also deploys from this repo's `main` branch.
+
+## Newsletter signup (/newsletter)
+
+- Page: `dist/newsletter/index.html`. Server function: `netlify/functions/subscribe.mjs`.
+- The function adds signups to a Resend segment. It needs two Netlify environment variables
+  (never commit them): `RESEND_API_KEY` and `RESEND_SEGMENT_ID`.
 - The "Powered by Netlify" badge is switched off in the review project's settings
   (Project configuration > General).
 

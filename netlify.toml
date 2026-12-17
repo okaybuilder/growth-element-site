@@ -31,6 +31,11 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/united-hatzalah/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"

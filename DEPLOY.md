@@ -21,7 +21,7 @@ Netlify settings: base directory empty, build command empty, publish directory `
 ## Regenerating pages
 
 `consolidate.py` generates `dist/index.html`, `dist/calc.html`, `dist/review.html` and
-`dist/content.json`. Edit the generator, not the generated HTML, then run it and commit
+`dist/content.json`. Edit the public homepage in `homepage.html` and its assets in `dist/assets/`. The generator inserts the configured booking links, canonical URL and share metadata. Run it and commit
 both. Don't run `build.py` (older concepts; not included here).
 
 ```

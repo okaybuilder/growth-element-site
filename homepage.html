@@ -321,6 +321,8 @@ footer{padding-bottom:90px}
 .cvx{display:grid;justify-items:center;line-height:1;font:bold clamp(10px,1vw,17px)/1 Arial;letter-spacing:-.06em;isolation:auto}
 
 .logos img[alt=MetLife]{transform:scale(1.23)}
+.logo img{display:block;height:68px;width:auto;margin:-8px 0 -8px -5px}
+@media(max-width:800px){.logo img{height:56px;margin:-6px 0 -6px -4px}}
 @media(max-width:800px){.cvx{font-size:11px}}
 #closing{padding:clamp(65px,12vh,150px) var(--pad);background:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
 #closing h2{font-size:clamp(2.6rem,4.5vw,6rem);max-width:18ch}
@@ -334,7 +336,7 @@ footer{background:var(--ink)}
 <canvas id="aura" width="360" height="360" aria-hidden="true"></canvas>
 <div id="meter" aria-hidden="true"></div>
 <header>
- <a class="logo" href="#hero"><b>Ge</b>growth<br>element</a>
+ <a class="logo" href="#hero" aria-label="Growth Element home"><img src="assets/ge-lockup-horizontal-white-text.svg" alt="Growth Element" width="320" height="132"></a>
  <nav><a href="#team">Who we are</a><a class="pill book" href="{{booking}}" data-book aria-haspopup="dialog"><span class="dial" aria-hidden="true"></span>Book a 30-min call</a></nav>
 </header>
 <main>
@@ -352,15 +354,14 @@ footer{background:var(--ink)}
  <section id="team" aria-labelledby="people">
 
   <div><small>Who we are</small><h2 id="people">You work directly with <i>both of us.</i></h2></div>
-<article><img class="headshot" src="assets/etan.jpg" alt="Etan Efrati" decoding="async"><div><h3>Etan Efrati</h3><small>Commerce & demand</small><p>An operator with 10+ years of growing online businesses. He spent five years running e-commerce and digital at Magnum Bikes across DTC, owned retail, Costco and 200+ dealers. Before that, he led demand gen at Freightos (NASDAQ: CRGO) and OurCrowd ($2.6B invested) and co-founded Design for Decks.</p></div></article><article><img class="headshot" src="assets/zorba.jpg" alt="Zorba Grashin" decoding="async"><div><h3>Zorba Grashin</h3><small>Film, brand & AI</small><p>A filmmaker and creative strategist who spent four years at NAX helping new ventures tell their stories. His brand and content work includes Macy’s, 7-Eleven and White Claw. Today he helps teams turn complex ideas into pitches, films and AI tools they can use every day.</p></div></article>
-<figure><blockquote>“Etan did his research on me, my question, and then delivered value beyond my expectations.”</blockquote><figcaption>Peter Murphy Lewis</figcaption></figure>
+<article><img class="headshot" src="assets/etan-avatar.jpg" alt="Etan Efrati" decoding="async"><div><h3>Etan Efrati</h3><small>Commerce & demand</small><p>An operator with 10+ years of growing online businesses. He spent five years running e-commerce and digital at Magnum Bikes across DTC, owned retail, Costco and 200+ dealers. Before that, he led demand gen at Freightos (NASDAQ: CRGO) and OurCrowd ($2.6B invested) and co-founded Design for Decks.</p></div></article><article><img class="headshot" src="assets/zorba-avatar.jpg" alt="Zorba Grashin" decoding="async"><div><h3>Zorba Grashin</h3><small>Film, brand & AI</small><p>A filmmaker and creative strategist who spent four years at NAX helping new ventures tell their stories. His brand and content work includes Macy’s, 7-Eleven and White Claw. Today he helps teams turn complex ideas into pitches, films and AI tools they can use every day.</p></div></article>
  </section>
  <div id="closing"><h2>What’s getting in the way of <i>growth?</i></h2>
   <a class="pill primary book" href="{{booking}}" data-book aria-haspopup="dialog"><span class="dial" aria-hidden="true"></span>Book a 30-min call</a>
  </div>
 </div>
 </main>
-<footer><a class="logo" href="#hero"><b>Ge</b>growth<br>element</a><a href="/calc">Try the time calculator</a></footer>
+<footer><a class="logo" href="#hero" aria-label="Growth Element home"><img src="assets/ge-lockup-horizontal-white-text.svg" alt="Growth Element" width="320" height="132"></a><a href="/calc">Try the time calculator</a></footer>
 <button id="pause" aria-label="Pause motion">Ⅱ</button>
 <dialog id="booking" aria-labelledby="bookTitle">
 <button type="button" id="bookClose" autofocus>Close</button>

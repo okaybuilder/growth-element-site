@@ -44,6 +44,19 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/doorstep-simulator"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/doorstep-simulator/"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/doorstep-simulator/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"

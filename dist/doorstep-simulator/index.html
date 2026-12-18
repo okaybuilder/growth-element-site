@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Doorstep FY2027 Simulator</title>
+<meta name="claude:search" content="An interactive FY2027 simulator for a direct-to-consumer furniture storefront. Pick an objective (accept a loss, break even or turn a profit) and a solver finds the media budget that meets it, with operating income charted by budget, unit economics by order type, LTV:CAC by segment, a monthly P&amp;L and a sensitivity view. Dark forest header over paper-white cards with serif headings. Also a budget calculator, P&amp;L model or unit economics model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--paper:#faf9f6;--stone:#f1efe9;--card:#fff;--ink:#171c19;--mute:#6f7773;--line:#e4e1da;
+--forest:#0c1610;--panel:#132119;--line-dark:#25392d;--fog:#e6ede4;--dim:#93a698;
+--leaf:#a7d98c;--leaf-ink:#0c1610;--moss:#3f6b31;--amber:#e8b85c;--clay:#e2785f;
+--clay-ink:#b4523b;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--moss)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,3.6vw,42px)}
+h2 em{color:var(--moss);font-style:italic}
+h3{font-size:24px}
+.fig,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.neg{color:var(--clay-ink)}
+.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500;white-space:nowrap}
+.pill.pri{background:var(--ink);color:#fff}
+.pill:disabled{opacity:.45;cursor:not-allowed}
+.pill.sm{min-height:34px;padding:0 12px;font-size:14px}
+:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+.top :focus-visible{outline-color:var(--leaf)}
+
+/* tooltip trigger */
+.i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:var(--mute);font:600 11px/1 var(--sans);cursor:help;padding:0;flex:none;position:relative;vertical-align:middle}
+.i::after{content:"";position:absolute;inset:-13px}
+.top .i{color:var(--dim)}
+#tip{position:fixed;z-index:50;max-width:min(320px,calc(100vw - 24px));background:var(--forest);color:var(--fog);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--line-dark);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip p{margin:0 0 6px}#tip p:last-child{margin:0}
+#tip .meta{color:var(--dim)}
+#tip b{color:#fff;font-weight:600}
+
+/* header */
+.top{background:var(--forest);color:var(--fog)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:18px}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
+.wm{font-family:var(--serif);font-size:34px;line-height:1;color:#fff}
+.tt{color:var(--dim);font-size:15px}
+.scen{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-dark);background:var(--panel);color:var(--fog);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip .ed{font-weight:400;opacity:.75}
+.tools{display:flex;gap:6px}
+.tbtn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-dark);background:none;color:var(--fog);cursor:pointer;font-size:14px}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.hero{padding-block:clamp(26px,4vw,44px) clamp(28px,4vw,48px)}
+.hero h1{font-size:clamp(36px,5.4vw,60px);color:#fff;max-width:22ch}
+.hero h1 em{color:var(--leaf);font-style:italic}
+.hero .lede{color:var(--dim);margin:12px 0 0;max-width:62ch}
+.upnote{margin:14px 0 0;max-width:70ch;border-left:3px solid var(--amber);padding:8px 12px;background:var(--panel);border-radius:0 10px 10px 0;color:var(--fog);font-size:14.5px}
+.fld.ups .fl::after{content:"Upside";font-size:12px;font-weight:600;background:var(--amber);color:var(--ink);border-radius:999px;padding:1px 8px;margin-left:auto}
+.cell.ups{box-shadow:inset 3px 0 0 var(--amber)}
+.uptag{display:inline-block;font-size:12px;font-weight:600;background:var(--amber);color:var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px}
+.obj{margin-top:24px;background:var(--panel);border:1px solid var(--line-dark);border-radius:18px;padding:clamp(16px,2.4vw,26px);display:grid;gap:16px}
+.objrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--forest);border:1px solid var(--line-dark);border-radius:999px;padding:3px;gap:2px}
+.seg button{min-height:38px;padding:0 16px;border-radius:999px;border:0;background:none;color:var(--fog);cursor:pointer;font-size:15px}
+.seg button[aria-checked=true]{background:var(--leaf);color:var(--leaf-ink);font-weight:600}
+.tgt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--dim)}
+.tgt label{font-size:14px}
+.dbox{display:inline-flex;align-items:center;background:var(--forest);border:1px solid var(--line-dark);border-radius:10px;padding:0 10px;min-height:42px;color:var(--fog)}
+.dbox input,.dbox select{background:none;border:0;color:#fff;font-family:var(--mono);font-size:16px;width:9ch;padding:8px 4px;outline:none}
+.dbox select{width:auto;font-family:var(--sans);font-size:15px;cursor:pointer}
+.dbox select option{color:var(--ink)}
+.dbox:focus-within{border-color:var(--leaf)}
+.answer{font-size:clamp(21px,2.6vw,30px);line-height:1.3;color:#fff;margin:0;font-weight:500}
+.answer .fig{color:var(--leaf);font-weight:500}
+.answer .fig.neg{color:var(--clay)}
+.answer.no{color:var(--fog)}
+.asub{color:var(--dim);margin:0;max-width:80ch}
+.asub b{color:var(--fog);font-weight:500}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.use{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--leaf);background:none;color:var(--leaf);cursor:pointer;font-weight:500}
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.lever{border:1px solid var(--line-dark);border-radius:12px;padding:12px 14px;background:var(--forest)}
+.lever .k{font-size:13px;color:var(--dim)}
+.lever .v{font-family:var(--mono);font-size:20px;color:#fff;margin-top:2px}
+.lever .n{font-size:13px;color:var(--dim)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:clamp(20px,3vw,32px)}
+.kpi{background:var(--card);padding:14px 14px 16px}
+.kpi .k{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.kpi .v{font-family:var(--mono);font-size:clamp(18px,1.7vw,22px);margin-top:4px;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--mute)}
+@media(max-width:1060px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sechead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.sechead p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.2vw,24px)}
+
+/* plan + chart */
+.plan{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.plan label{font-weight:500}
+.plan input[type=range]{flex:1 1 260px;accent-color:var(--ink);height:44px}
+.nbox{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;min-height:44px}
+.nbox span{color:var(--mute);font-family:var(--mono)}
+.nbox input{border:0;background:none;outline:none;font-family:var(--mono);font-size:16px;width:9ch;padding:8px 4px}
+.nbox:focus-within{border-color:var(--moss)}
+.chartbox{position:relative;height:clamp(300px,38vw,400px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid var(--forest)}
+.sw.d{border-top:2px dashed var(--moss)}
+.sw.a{border-top:2px dashed var(--amber)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--amber);border:2px solid #fff;box-shadow:0 0 0 1px var(--amber)}
+.dot.p{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.dot.b{background:var(--moss);box-shadow:0 0 0 1px var(--moss)}
+.sw.c{width:14px;height:12px;border:0;background:rgba(226,120,95,.25)}
+.chk{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.chk .t{font-weight:500;margin-right:4px;display:flex;align-items:center;gap:6px}
+.chrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.st{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.st.fit{background:var(--leaf);color:var(--leaf-ink)}
+.st.tight{background:var(--amber);color:var(--ink)}
+.st.block{background:var(--clay);color:var(--ink)}
+.st.na{background:var(--stone);color:var(--mute)}
+
+/* unit economics */
+.ue{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.ue{grid-template-columns:minmax(0,1fr)}}
+.tlist{display:grid;gap:8px;align-content:start}
+.tbtn2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.tbtn2[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tbtn2 .n{font-weight:600}
+.tbtn2 .m{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.tbtn2 .m .fig{color:var(--ink)}
+.wf{display:grid;gap:5px}
+.wfr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 92px;align-items:center;gap:12px;min-height:30px}
+.wfr .l{font-size:14px;display:flex;align-items:center;gap:6px}
+.wfr.tot .l,.wfr.sub .l{font-weight:600}
+.wfr .tr{position:relative;height:20px}
+.wfr .b{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--clay)}
+.wfr.tot .b{background:var(--forest)}
+.wfr.sub .b{background:var(--moss)}
+.wfr.pos .b{background:var(--moss)}
+.wfr.bad .b{background:var(--clay)}
+.wfr .v{font-family:var(--mono);font-size:14px;text-align:right}
+.wfr.sub,.wfr.tot{border-top:1px solid var(--line);padding-top:5px}
+.zero{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed var(--mute)}
+@media(max-width:520px){.wfr{grid-template-columns:minmax(0,118px) minmax(0,1fr) 78px;gap:8px}.wfr .l{font-size:13px}.wfr .v{font-size:13px}}
+.wfhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:14px}
+.maxcac{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.maxcac .fig{font-size:20px}
+
+/* LTV */
+.ltv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.ltv{grid-template-columns:minmax(0,1fr)}}
+.lh{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}
+.big{font-family:var(--mono);font-size:clamp(30px,3.4vw,40px);line-height:1.1;margin-top:10px}
+.big small{font-size:15px;color:var(--mute)}
+.lrows{display:grid;gap:8px;margin-top:16px}
+.lrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:14px}
+.lrow .tr{height:14px;background:var(--stone);border-radius:4px;position:relative;overflow:hidden}
+.lrow .b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--moss)}
+.lrow.c .b{background:var(--clay)}
+.lrow .v{font-family:var(--mono);text-align:right}
+.lfoot{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.lfoot b{color:var(--ink);font-family:var(--mono);font-weight:500}
+
+/* P&L */
+.pltools{display:flex;flex-wrap:wrap;gap:8px}
+table{border-collapse:collapse;width:100%}
+.pl{font-size:14px;min-width:900px}
+.pl th,.pl td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.pl th:first-child,.pl td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+.pl thead th{font-weight:500;color:var(--mute);font-size:13px}
+.pl td{font-family:var(--mono);font-size:13.5px}
+.pl td:first-child{font-family:var(--sans);font-size:14px}
+.pl tr.sub td{font-weight:600;background:var(--stone)}
+.pl tr.sub td:first-child{background:var(--stone)}
+.pl tr.op td{font-weight:600;border-top:2px solid var(--ink)}
+.pl tr.memo td{color:var(--mute)}
+.pl tr.gap td{border:0;padding:4px}
+.pl td.fy,.pl th.fy{border-left:1px solid var(--line)}
+.pl .lbl{display:flex;align-items:center;gap:6px}
+
+/* sensitivity */
+.sens{display:grid;gap:8px}
+.sr{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;align-items:center}
+.sr .l{font-size:14px}
+.sr .tr{position:relative;height:30px}
+.sr .b{position:absolute;top:5px;height:20px;border-radius:4px}
+.sr .b.up{background:var(--moss)}
+.sr .b.dn{background:var(--clay)}
+.sr .tx{position:absolute;top:5px;font-family:var(--mono);font-size:12.5px;line-height:20px;white-space:nowrap;color:var(--ink)}
+.sens .axis{position:relative;height:22px;margin-left:212px;font-size:13px;color:var(--mute)}
+.sens .ctr{position:absolute;top:0;bottom:0;border-left:1px solid var(--ink)}
+.sr .vals{display:none;font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+@media(max-width:620px){.sr{grid-template-columns:minmax(0,1fr);gap:2px}.sr .l{font-weight:500}.sens .axis{margin-left:0}.sr .tx{display:none}.sr .vals{display:block}}
+
+/* inputs drawer */
+#inputs{background:var(--stone);border-top:1px solid var(--line)}
+.live{position:sticky;top:0;z-index:20;background:var(--forest);color:var(--fog);border-radius:0 0 14px 14px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-size:14px;margin-bottom:22px}
+.live b{font-family:var(--mono);font-weight:500;color:#fff}
+.live b.neg{color:var(--clay)}
+.live a{color:var(--leaf);margin-left:auto}
+.ihead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px;margin-bottom:16px}
+.ihead p{margin:6px 0 0;color:var(--mute);max-width:66ch}
+details.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:16px 18px;min-height:52px}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::before{content:"+";font-family:var(--mono);width:16px;color:var(--mute)}
+details.grp[open]>summary::before{content:"\2212"}
+details.grp>summary h3{font-size:24px}
+details.grp>summary .gist{color:var(--mute);font-size:14px}
+details.grp>summary .cnt{margin-left:auto;font-size:13px;color:var(--moss);font-weight:600}
+.gbody{padding:0 18px 20px;display:grid;gap:18px}
+.flds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px 16px}
+.fld{display:grid;gap:4px;position:relative}
+.fl{display:flex;align-items:center;gap:6px;font-size:14px}
+.fl label{font-weight:500}
+.box{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;padding:0 10px}
+.box:focus-within{border-color:var(--moss)}
+.box span{color:var(--mute);font-family:var(--mono);font-size:14px;white-space:nowrap}
+.box input,.box select{flex:1;border:0;background:none;outline:none;font-family:var(--mono);font-size:16px;padding:8px 4px;width:100%}
+.box select{font-family:var(--sans);cursor:pointer}
+.fld.chg .box,.cell.chg{border-color:var(--moss);box-shadow:inset 3px 0 0 var(--moss)}
+.fld .rst{position:absolute;right:0;top:0;font-size:12.5px;color:var(--moss);background:none;border:0;cursor:pointer;padding:2px 0;display:none}
+.fld.chg .rst{display:block}
+.sw2{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+.sw2 input{width:20px;height:20px;accent-color:var(--ink)}
+.subh{font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.note{font-size:13.5px;color:var(--mute);margin:0}
+.it{font-size:14px}
+.it th{font-weight:500;color:var(--mute);font-size:13px;text-align:left;padding:6px 6px;white-space:nowrap}
+.it th .hd{display:inline-flex;align-items:center;gap:5px}
+.it td{padding:4px 6px;vertical-align:middle}
+.it td:first-child{white-space:nowrap;font-weight:500;padding-right:12px}
+.cell{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--card);min-height:44px;padding:0 8px;min-width:84px}
+.cell:focus-within{border-color:var(--moss)}
+.cell span{color:var(--mute);font-family:var(--mono);font-size:13px}
+.cell input,.cell select{border:0;background:none;outline:none;width:100%;font-family:var(--mono);font-size:16px;padding:8px 2px}
+.cell select{font-family:var(--sans)}
+.mixbar{display:flex;height:12px;border-radius:4px;overflow:hidden;min-width:120px;gap:2px}
+.mixbar i{display:block;height:100%}
+.curve{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;align-items:end}
+.cv{display:grid;gap:4px;justify-items:stretch;text-align:center;font-size:13px}
+.cv .bar2{height:60px;display:flex;align-items:end;justify-content:center}
+.cv .bar2 i{display:block;width:70%;background:var(--moss);border-radius:4px 4px 0 0;min-height:2px}
+.cv .cell{min-width:0;padding:0 4px}
+.cv .cell input{text-align:center;padding:8px 0}
+.cv .usd{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+@media(max-width:620px){.curve{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.covers{margin:0;padding-left:18px;columns:2 220px;color:var(--ink)}
+.covers li{margin-bottom:4px}
+.flag{border-left:3px solid var(--amber);background:#fdf7ea;padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;margin:0}
+
+/* footer */
+.foot{background:var(--forest);color:var(--dim);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding-block:28px}
+.lock{display:flex;align-items:center;gap:14px;color:var(--fog)}
+.lock svg{height:48px;width:auto;display:block;padding:12px;box-sizing:content-box}
+.foot .meta{display:grid;gap:2px;margin-left:auto;text-align:right}
+@media(max-width:620px){.foot .meta{margin-left:0;text-align:left}}
+
+/* dialog + toast */
+.ov{position:fixed;inset:0;background:rgba(12,22,16,.55);display:none;place-items:center;z-index:60;padding:16px}
+.ov.on{display:grid}
+.dlg{background:var(--card);border-radius:18px;padding:22px;max-width:560px;width:100%;display:grid;gap:12px}
+.dlg textarea{width:100%;min-height:96px;font-family:var(--mono);font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;word-break:break-all}
+.dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--forest);color:var(--fog);padding:10px 18px;border-radius:999px;font-size:14px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:560px){.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px;width:100%}.seg button{padding:6px;font-size:14px;line-height:1.2;border-radius:12px}.chip{padding:0 10px;font-size:13.5px}.tbtn{padding:0 12px;font-size:13.5px}.wm{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{#inputs,.tools,.scen,.use,.pltools,.plan input[type=range]{display:none!important}body{background:#fff}.top,.foot{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><span class="wm">Doorstep</span><span class="tt">FY2027 Simulator</span></div>
+      <div class="scen" role="group" aria-label="Scenario">
+        <button type="button" class="chip" id="sc-conservative" data-scen="conservative" aria-pressed="false">Conservative</button>
+        <button type="button" class="chip" id="sc-base" data-scen="base" aria-pressed="true">Base</button>
+        <button type="button" class="chip" id="sc-aggressive" data-scen="aggressive" aria-pressed="false">Aggressive</button>
+        <button type="button" class="chip" id="sc-upside" data-scen="upside" aria-pressed="false">Upside</button>
+        <button type="button" class="chip" id="sc-saved" data-scen="saved" aria-pressed="false">Saved</button>
+        <button type="button" class="i" data-tipk="scenarios" aria-label="About scenarios">i</button>
+      </div>
+      <div class="tools">
+        <button type="button" class="tbtn" id="toInputs">Assumptions</button>
+        <button type="button" class="tbtn" id="undo" disabled>Undo</button>
+        <button type="button" class="tbtn" id="save">Save</button>
+        <button type="button" class="tbtn" id="share">Share</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1>How much marketing does it take to <em>compete?</em></h1>
+      <p class="lede">Doorstep's direct-to-consumer storefront, April 1 to December 31, 2027. Choose what the year has to deliver, and the solver finds the media budget that gets there.</p>
+      <p class="upnote" id="upNote" hidden>Upside scenario: dealer cost 65%, Google CAC $113 and STR hosts at 25% of new customers, at a $100K budget. Everything else is Base. Each change is tagged in Assumptions with its source.</p>
+      <section class="obj" id="top-answer" aria-label="Objective">
+        <div class="objrow">
+          <div class="seg" role="radiogroup" aria-label="Objective">
+            <button type="button" role="radio" id="ob-loss" data-mode="loss" aria-checked="true">Accept a loss</button>
+            <button type="button" role="radio" id="ob-be" data-mode="be" aria-checked="false">Break even</button>
+            <button type="button" role="radio" id="ob-profit" data-mode="profit" aria-checked="false">Turn a profit</button>
+          </div>
+          <div class="tgt" id="tg-loss">
+            <label for="lossCap">Largest loss we'll accept</label>
+            <span class="dbox">($<input id="lossCap" type="number" inputmode="numeric" min="0" step="5000">)</span>
+            <button type="button" class="i" data-tip="The solver finds the largest FY2027 media budget that keeps the operating loss (after media, overhead and launch costs) within this cap.">i</button>
+          </div>
+          <div class="tgt" id="tg-be" hidden>
+            <label for="beBasis">Break even</label>
+            <span class="dbox"><select id="beBasis"><option value="cm3">on contribution (CM3)</option><option value="op">on the full P&amp;L</option></select></span>
+            <button type="button" class="i" data-tip="On contribution: the largest budget at which media still pays for itself within FY2027 (CM3 at or above $0, before overhead). On the full P&amp;L: the smallest budget at which operating income reaches $0.">i</button>
+          </div>
+          <div class="tgt" id="tg-profit" hidden>
+            <label for="profitVal">Profit target</label>
+            <span class="dbox"><span id="pfPre">$</span><input id="profitVal" type="number" inputmode="decimal" min="0"><span id="pfSuf"></span></span>
+            <span class="dbox"><select id="profitMode" aria-label="Profit target unit"><option value="usd">in dollars</option><option value="pct">as % of revenue</option></select></span>
+            <button type="button" class="i" data-tip="The smallest FY2027 media budget at which operating income reaches the target, set in dollars or as a percentage of revenue.">i</button>
+          </div>
+        </div>
+        <div class="ansrow">
+          <p class="answer" id="answer" aria-live="polite">Working it out…</p>
+          <button type="button" class="use" id="useBudget" hidden>Use this budget</button>
+        </div>
+        <p class="asub" id="answerSub"></p>
+        <div class="levers" id="levers" hidden></div>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="kpis" id="kpis" aria-label="FY2027 results for your plan"></div>
+  </div>
+
+  <section class="band" id="chartSec">
+    <div class="wrap">
+      <div class="sechead">
+        <div><h2>Operating income by <em>media budget</em></h2>
+        <p>Every point is a full run of the year with the monthly spend curve scaled to that budget. Hover the chart to read any budget.</p></div>
+      </div>
+      <div class="card">
+        <div class="plan">
+          <label for="budgetRange">Your plan: FY2027 media budget</label>
+          <input type="range" id="budgetRange" min="0" max="250000" step="1000" aria-describedby="budgetHint">
+          <span class="nbox"><span>$</span><input id="budgetNum" type="number" inputmode="numeric" min="0" max="1000000" step="1000"></span>
+          <button type="button" class="i" data-tip="Total paid media from April to December 2027, spread across months by the spend curve in Assumptions. Defaults: $25K Conservative, $50K Base, $100K Aggressive. The KPIs, unit economics, LTV and P&amp;L all show this plan.">i</button>
+        </div>
+        <div class="chartbox"><canvas id="mchart" role="img" aria-label="Operating income against FY2027 media budget"></canvas><p id="chartFail" class="note" hidden>The chart library didn't load. The numbers on this page are still correct.</p></div>
+        <div class="legend" id="legend">
+          <span><i class="sw"></i>Operating income</span>
+          <span><i class="sw d"></i>Contribution after media (CM3)</span>
+          <span><i class="sw a"></i>Your target</span>
+          <span><i class="dot"></i>Objective met</span>
+          <span><i class="dot p"></i>Your plan</span>
+          <span><i class="dot b"></i>Best FY2027 result</span>
+          <span><i class="sw c"></i>Loss</span>
+        </div>
+        <div class="chk" id="chcheck"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="ueSec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sechead">
+        <div><h2>Unit economics <em>by order type</em></h2>
+        <p>What one first order of each type earns, from retail price to profit after paying to acquire the customer.</p></div>
+      </div>
+      <div class="ue">
+        <div class="tlist" id="tlist" role="group" aria-label="Order type"></div>
+        <div class="card" id="wfCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="ltvSec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sechead">
+        <div><h2>LTV:CAC <em>by segment</em></h2>
+        <p>Lifetime contribution (CM2) per customer against what it costs to acquire one, at 12 and 36 months.</p></div>
+      </div>
+      <div class="ltv" id="ltv"></div>
+    </div>
+  </section>
+
+  <section class="band" id="plSec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sechead">
+        <div><h2>Monthly <em>P&amp;L</em></h2>
+        <p>April to December 2027 for your plan. Losses are in parentheses.</p></div>
+        <div class="pltools"><button type="button" class="pill sm" id="copyCsv">Copy CSV</button><button type="button" class="pill sm pri" id="dlCsv" hidden>Download CSV</button></div>
+      </div>
+      <div class="card" style="padding:0"><div class="scroll"><table class="pl" id="pl"></table></div></div>
+    </div>
+  </section>
+
+  <section class="band" id="sensSec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sechead">
+        <div><h2>What moves <em>the result</em></h2>
+        <p>FY2027 operating income when each input moves 20% down or up, with everything else held at your plan. Longest bars first.</p></div>
+      </div>
+      <div class="card"><div class="sens" id="sens"></div></div>
+    </div>
+  </section>
+
+  <section id="inputs" aria-label="Assumptions">
+    <div class="wrap">
+      <div class="live" id="live"></div>
+      <div class="ihead">
+        <div><h2>Assumptions</h2>
+        <p>Every default comes from the AFA Stores catalog pull (Oct 22, 2026), Gabe's freight quotes or a published benchmark. Tap (i) for the definition, default, range and source. Changed values are marked in green.</p></div>
+        <div class="pltools"><span class="mute" id="chgCount"></span><button type="button" class="pill sm" id="resetAll">Reset all</button></div>
+      </div>
+      <div id="groups"></div>
+    </div>
+    <div style="height:40px"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="lock"><span>The engine: by</span><svg class="lockup" viewBox="0 0 320 132" width="116" height="48" role="img" aria-label="Growth Element"><svg x="10" y="16" width="100" height="100" viewBox="0 0 1000 1000"><defs><radialGradient id="lk-bg" cx="50%" cy="105%" r="90%"><stop offset="0" stop-color="#1A6B47"></stop><stop offset="0.5" stop-color="#06301F"></stop><stop offset="1" stop-color="#011812"></stop></radialGradient><linearGradient id="lk-stroke" x1="0" y1="1" x2="0.35" y2="0"><stop offset="0" stop-color="#DFFFEF"></stop><stop offset="0.45" stop-color="#93DFC6"></stop><stop offset="1" stop-color="#4AA88E"></stop></linearGradient><linearGradient id="lk-mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9F7DA"></stop><stop offset="1" stop-color="#FFFFFF"></stop></linearGradient></defs><rect x="20" y="20" width="960" height="960" rx="60" fill="url(#lk-bg)" stroke="url(#lk-stroke)" stroke-width="40"></rect><g fill="url(#lk-mark)"><g transform="translate(500,500) scale(1.4336) translate(-501.5,-429.5)"><path transform="translate(222.73,582.78) scale(0.20508,-0.20508)" d="M793 -20C1161 -20 1425 217 1425 600V779H822V569H1166C1161 355 1018 219 794 219C543 219 371 408 371 745C371 1083 547 1271 788 1271C969 1271 1091 1173 1139 1014H1412C1366 1307 1113 1510 785 1510C395 1510 103 1223 103 743C103 272 382 -20 793 -20Z"></path><path transform="translate(528.92,582.78) scale(0.20508,-0.20508)" d="M632 -23C881 -23 1055 96 1109 277L870 326C835 231 749 181 635 181C468 181 355 287 348 486H1126V568C1126 960 888 1132 615 1132C295 1132 89 896 89 552C89 202 295 -23 632 -23ZM349 663C361 812 457 928 616 928C771 928 858 823 873 663Z"></path></g></g></svg>
+<g fill="#FFFFFF"><g transform="translate(126,58) scale(0.536) translate(-160,-905)"><path transform="translate(154.74,905.00) scale(0.04492,-0.04492)" d="M791 -20C1152 -20 1413 216 1413 593V764H825V576H1190C1185 338 1028 188 792 188C529 188 339 386 339 745C339 1105 532 1302 783 1302C979 1302 1112 1193 1166 1019H1400C1350 1309 1102 1510 781 1510C395 1510 113 1220 113 744C113 273 386 -20 791 -20Z"></path><path transform="translate(222.59,905.00) scale(0.04492,-0.04492)" d="M148 0H368V679C368 826 480 930 634 930C680 930 733 922 749 918V1128C726 1131 684 1134 656 1134C525 1134 414 1060 373 938H361V1118H148Z"></path><path transform="translate(257.25,905.00) scale(0.04492,-0.04492)" d="M618 -23C933 -23 1141 208 1141 553C1141 901 933 1132 618 1132C303 1132 96 901 96 553C96 208 303 -23 618 -23ZM618 163C416 163 320 341 320 553C320 768 416 946 618 946C822 946 918 767 918 553C918 341 822 163 618 163Z"></path><path transform="translate(311.90,905.00) scale(0.04492,-0.04492)" d="M393 0H614L752 481C785 596 817 733 849 867C880 733 911 598 945 481L1083 0H1304L1641 1118H1407L1284 655C1252 531 1217 390 1183 221C1149 391 1113 533 1082 655L960 1118H740L617 655C584 530 548 387 514 219C480 393 443 535 412 655L289 1118H57Z"></path><path transform="translate(387.26,905.00) scale(0.04492,-0.04492)" d="M626 1118H403V1384H183V1118H20V939H183V284C183 94 300 -15 503 -15C554 -15 610 -8 657 8L618 184C591 178 548 172 525 172C438 172 403 212 403 302V939H626Z"></path><path transform="translate(417.65,905.00) scale(0.04492,-0.04492)" d="M368 662C368 839 478 940 628 940C774 940 864 844 864 683V0H1085V710C1085 986 932 1132 704 1132C551 1132 436 1065 366 917V1490H148V0H368Z"></path></g><g transform="translate(126,110) scale(0.536) translate(-495,-905)"><path transform="translate(495.68,905.00) scale(0.04492,-0.04492)" d="M165 0H1109V196H393V655H1053V850H393V1294H1103V1490H165Z"></path><path transform="translate(550.24,905.00) scale(0.04492,-0.04492)" d="M368 1490H148V0H368Z"></path><path transform="translate(572.49,905.00) scale(0.04492,-0.04492)" d="M630 -23C869 -23 1040 94 1093 268L886 317C847 213 755 159 632 159C449 159 325 276 317 492H1110V570C1110 973 866 1132 611 1132C298 1132 96 895 96 551C96 204 300 -23 630 -23ZM318 656C330 817 436 950 612 950C781 950 876 832 892 656Z"></path><path transform="translate(625.62,905.00) scale(0.04492,-0.04492)" d="M148 0H368V695C368 858 474 944 597 944C715 944 801 865 801 746V0H1018V716C1018 849 1102 944 1241 944C1355 944 1450 881 1450 732V0H1671V754C1671 1008 1515 1137 1317 1137C1158 1137 1020 1053 963 902C919 1050 823 1137 677 1137C544 1137 419 1064 362 909L357 1118H148Z"></path><path transform="translate(706.41,905.00) scale(0.04492,-0.04492)" d="M630 -23C869 -23 1040 94 1093 268L886 317C847 213 755 159 632 159C449 159 325 276 317 492H1110V570C1110 973 866 1132 611 1132C298 1132 96 895 96 551C96 204 300 -23 630 -23ZM318 656C330 817 436 950 612 950C781 950 876 832 892 656Z"></path><path transform="translate(759.53,905.00) scale(0.04492,-0.04492)" d="M368 662C368 839 478 940 628 940C774 940 864 844 864 683V0H1084V710C1084 986 932 1132 704 1132C546 1132 429 1061 359 903L358 1118H148V0H368Z"></path><path transform="translate(813.95,905.00) scale(0.04492,-0.04492)" d="M626 1118H403V1384H183V1118H20V939H183V284C183 94 300 -15 503 -15C554 -15 610 -8 657 8L618 184C591 178 548 172 525 172C438 172 403 212 403 302V939H626Z"></path></g></g></svg></div>
+    <div class="meta"><span>v1.1 · Dec 18, 2026</span><span>Draft for discussion. Assumptions aren't vendor-confirmed.</span></div>
+  </div>
+</footer>
+
+<div class="ov" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="dlg">
+    <h3 id="shareTitle">Share these settings</h3>
+    <p class="note">Copy this code and send it. Whoever pastes it below gets the exact same assumptions, budget and objective.</p>
+    <textarea id="shareCode" readonly aria-label="Settings code"></textarea>
+    <div class="row"><button type="button" class="pill sm pri" id="copyCode">Copy code</button></div>
+    <label for="loadCode" class="subh" style="margin:6px 0 0">Load a code</label>
+    <textarea id="loadCode" placeholder="Paste a settings code here"></textarea>
+    <p class="note" id="loadMsg"></p>
+    <div class="row"><button type="button" class="pill sm" id="closeShare">Close</button><button type="button" class="pill sm pri" id="applyCode">Load settings</button></div>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="engine">
+/* Doorstep FY2027 Simulator: calculation engine (v1.0).
+   Pure functions only: inputs in, results out. No DOM. Runs in the browser and in Node. */
+(function (root) {
+  'use strict';
+  var MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var NM = MONTHS.length;
+  var ZONES = ['Northeast', 'Mid-Atlantic', 'Midwest', 'Southeast', 'West'];
+  var MAX_BUDGET = 1000000;
+
+  function defaults() {
+    return {
+      budget: 50000,
+      curve: [14, 10, 9, 9, 9, 10, 11, 14, 14],
+      ch: [
+        { name: 'Google Search and Shopping', share: 80, cac: 130, roasBench: 6.1 },
+        { name: 'ChatGPT Ads', share: 20, cac: 160, roasBench: null }
+      ],
+      premium: 1.6, premiumEnd: 5,
+      typeMult: [1, 1, 1.3, 1.8],
+      orgStart: 10, orgEnd: 30,
+      satRef: 5000, satStep: 15,
+      types: [
+        { name: 'Single item', aov: 250, items: 1, cf: 0, origins: 1, ltl: false },
+        { name: 'One large piece', aov: 1100, items: 1, cf: 61, origins: 1, ltl: true },
+        { name: 'Room bundle', aov: 1416, items: 6, cf: 26, origins: 1.5, ltl: true },
+        { name: 'Whole-unit kit', aov: 3762, items: 9, cf: 111, origins: 2.5, ltl: true }
+      ],
+      homeShare: 85,
+      seg: [
+        { name: 'Home shoppers', mixA: [55, 32, 11, 2], mixD: [45, 32, 18, 5], r12: 12, r36: 25, repeatSingle: true },
+        { name: 'STR hosts', mixA: [20, 20, 35, 25], mixD: [15, 15, 35, 35], r12: 35, r36: 60, repeatSingle: false }
+      ],
+      styleRate: 25, styleVal: 120, bundleDisc: 10, truckRate: 15, truckVal: 250,
+      dealer: 70, styleCost: 55,
+      ltlRate: 3, minCF: 75, zoneMult: [1, 1.25, 1.5, 1.5, 2], zoneMix: [100, 0, 0, 0, 0],
+      fuel: 20, resi: 60, parcel: 35, vendorParcel: false, payShare: 0, freightPen: 15,
+      dmg: 7, dmgKeep: 50, dmgDisc: 15, dmgPart: 30, partCost: 50, dmgRepl: 20, recov: 50,
+      ret: 6, restock: 15,
+      card: 2.9, cardFix: 0.30, bnpl: 20, bnplFee: 3, cb: 0.3,
+      svcOrder: 6, svcInc: 35,
+      ohEarly: 1750, ohLate: 3250, launch: 8000,
+      obj: { mode: 'loss', lossCap: 100000, beBasis: 'cm3', profitMode: 'usd', profitUsd: 25000, profitPct: 5 }
+    };
+  }
+
+  var SCENARIO_BUDGETS = { conservative: 25000, base: 50000, aggressive: 100000, upside: 100000 };
+  /* Upside: Base assumptions with three sourced changes, at the Aggressive budget. */
+  var UPSIDE = { dealer: 65, googleCac: 113, homeShare: 75 };
+  function preset(key) {
+    var d = defaults();
+    d.budget = SCENARIO_BUDGETS[key] || d.budget;
+    if (key === 'upside') { d.dealer = UPSIDE.dealer; d.ch[0].cac = UPSIDE.googleCac; d.homeShare = UPSIDE.homeShare; }
+    return d;
+  }
+
+  function p(x) { return (+x || 0) / 100; }
+  function num(x, d) { x = +x; return isFinite(x) ? x : (d || 0); }
+  function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+  function norm(a) {
+    var s = sum(a.map(function (v) { return Math.max(0, num(v)); }));
+    if (s <= 0) return a.map(function () { return 1 / a.length; });
+    return a.map(function (v) { return Math.max(0, num(v)) / s; });
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /* Per-order economics for each order type. Independent of month and budget. */
+  function unitEcon(inp) {
+    var zw = norm(inp.zoneMix), zm = 0;
+    for (var z = 0; z < zw.length; z++) zm += zw[z] * num(inp.zoneMult[z], 1);
+    var fuel = 1 + p(inp.fuel);
+    return inp.types.map(function (t, i) {
+      var aov = Math.max(0, num(t.aov));
+      var isBundle = i >= 2, hasStyle = i >= 1;
+      var styleN = hasStyle ? p(inp.styleRate) : 0;
+      var styleList = styleN * num(inp.styleVal);
+      var styleDisc = isBundle ? styleList * p(inp.bundleDisc) : 0;
+      var truckN = isBundle ? p(inp.truckRate) : 0;
+      var truckRev = truckN * num(inp.truckVal);
+      var R = aov + styleList - styleDisc + truckRev;
+      var mapFloor = aov + truckRev;
+      var C = (aov + truckRev) * p(inp.dealer) + styleList * p(inp.styleCost);
+      var items = Math.max(0, num(t.items));
+      var L = items + styleN + truckN;
+      var F;
+      if (t.ltl) {
+        var o = Math.max(1, num(t.origins, 1)), k = Math.floor(o), f = o - k, cf = Math.max(0, num(t.cf));
+        var cost = function (n) {
+          return n * (Math.max(cf / n, num(inp.minCF)) * num(inp.ltlRate) * zm * fuel + num(inp.resi));
+        };
+        F = (1 - f) * cost(k) + (f > 0 ? f * cost(k + 1) : 0);
+      } else {
+        F = inp.vendorParcel ? 0 : items * num(inp.parcel);
+      }
+      var Fd = F * p(inp.payShare), Fc = F - Fd;
+      var cm1 = R - C - Fd;
+      var dmg = p(inp.dmg) * (p(inp.dmgKeep) * p(inp.dmgDisc) * R + p(inp.dmgPart) * num(inp.partCost) * L +
+        p(inp.dmgRepl) * (1 - p(inp.recov)) * (C + F));
+      var ret = p(inp.ret) * (R - (1 - p(inp.restock)) * C + F);
+      var incidents = (p(inp.dmg) + p(inp.ret)) * L;
+      var svc = num(inp.svcOrder) + num(inp.svcInc) * incidents;
+      var pay = (p(inp.card) + p(inp.bnpl) * p(inp.bnplFee)) * (R + Fc) + num(inp.cardFix) + p(inp.cb) * R;
+      var cm2 = cm1 - dmg - ret - pay - svc;
+      return {
+        name: t.name, ltl: !!t.ltl, aov: aov, styleRev: styleList, styleDisc: styleDisc, truckRev: truckRev,
+        R: R, C: C, F: F, Fd: Fd, Fc: Fc, cm1: cm1, dmg: dmg, ret: ret, pay: pay, svc: svc, cm2: cm2,
+        L: L, incidents: incidents, mapFloor: mapFloor, mapOK: R >= mapFloor - 1e-9
+      };
+    });
+  }
+
+  function mixAt(seg, t) {
+    return norm(seg.mixA.map(function (a, i) { return lerp(num(a), num(seg.mixD[i]), t); }));
+  }
+
+  /* One run of the year. budgetOverride lets the solver scale the monthly curve. */
+  function simulate(inp, budgetOverride) {
+    var U = unitEcon(inp);
+    var B = Math.max(0, budgetOverride == null ? num(inp.budget) : budgetOverride);
+    var w = norm(inp.curve);
+    var chW = norm(inp.ch.map(function (c) { return c.share; }));
+    var fp = 1 + p(inp.freightPen) * (1 - p(inp.payShare));
+    var satExp = Math.log(1 + p(inp.satStep)) / Math.LN2;
+    var segShare = [p(inp.homeShare), 1 - p(inp.homeShare)];
+    var nT = U.length, nS = inp.seg.length;
+    var cohorts = [];
+    var months = [];
+    var chTot = inp.ch.map(function () { return { spend: 0, cust: 0, rev: 0 }; });
+    var segAcc = inp.seg.map(function () { return { paid: 0, spendAttr: 0, newC: 0, cm2: 0, rev: 0 }; });
+    var baseAcc = { spend: 0, den: 0 };
+    var premEnd = Math.max(1, Math.round(num(inp.premiumEnd, 5)));
+
+    for (var m = 0; m < NM; m++) {
+      var t = m / (NM - 1);
+      var prem = m >= premEnd ? 1 : lerp(num(inp.premium, 1), 1, m / premEnd);
+      var org = lerp(p(inp.orgStart), p(inp.orgEnd), t);
+      var S = B * w[m];
+      var sat = (S > inp.satRef && inp.satRef > 0) ? Math.pow(S / inp.satRef, satExp) : 1;
+      var mixes = inp.seg.map(function (s) { return mixAt(s, t); });
+      var segMult = mixes.map(function (mx) { var s = 0; for (var i = 0; i < nT; i++) s += mx[i] * num(inp.typeMult[i], 1); return s; });
+      var mixMult = 0; for (var s0 = 0; s0 < nS; s0++) mixMult += segShare[s0] * segMult[s0];
+      // channel-blended CAC (by customers, i.e. harmonic) before order-type multiplier
+      var inv = 0;
+      inp.ch.forEach(function (c, ci) { inv += chW[ci] / Math.max(1e-9, num(c.cac)); });
+      var chBlend = inv > 0 ? 1 / inv : 0;
+      var base = chBlend * prem * fp * sat;
+      var paid = 0, chM = [];
+      inp.ch.forEach(function (c, ci) {
+        var eff = num(c.cac) * prem * mixMult * fp * sat;
+        var n = eff > 0 ? S * chW[ci] / eff : 0;
+        chM.push({ spend: S * chW[ci], cust: n, cac: eff });
+        paid += n;
+      });
+      var organic = paid * org;
+      var newC = paid + organic;
+      var first = [], rep = [];
+      for (var i = 0; i < nT; i++) { first.push(0); rep.push(0); }
+      var cohortM = [];
+      for (var s = 0; s < nS; s++) {
+        var ns = newC * segShare[s];
+        cohortM.push({ n: ns, mix: mixes[s] });
+        for (i = 0; i < nT; i++) first[i] += ns * mixes[s][i];
+        var paidS = paid * segShare[s];
+        segAcc[s].paid += paidS;
+        segAcc[s].spendAttr += paidS * base * segMult[s];
+        segAcc[s].newC += ns;
+        var fcm2 = 0, frev = 0;
+        for (i = 0; i < nT; i++) { fcm2 += mixes[s][i] * U[i].cm2; frev += mixes[s][i] * U[i].R; }
+        segAcc[s].cm2 += ns * fcm2; segAcc[s].rev += ns * frev;
+      }
+      // repeats from earlier cohorts: evenly from each customer's third month to month 12
+      for (var a = 0; a < m; a++) {
+        var age = m - a; // 0 = acquisition month
+        if (age < 2 || age > 11) continue;
+        for (s = 0; s < nS; s++) {
+          var c = cohorts[a][s];
+          var r = c.n * p(inp.seg[s].r12) / 10;
+          if (inp.seg[s].repeatSingle) rep[0] += r;
+          else for (i = 0; i < nT; i++) rep[i] += r * c.mix[i];
+        }
+      }
+      cohorts.push(cohortM);
+      // channel ROAS: first-order revenue of paid customers / spend
+      var avgR = 0;
+      for (s = 0; s < nS; s++) for (i = 0; i < nT; i++) avgR += segShare[s] * mixes[s][i] * U[i].R;
+      chM.forEach(function (x, ci) { chTot[ci].spend += x.spend; chTot[ci].cust += x.cust; chTot[ci].rev += x.cust * avgR; });
+      baseAcc.spend += S; baseAcc.den += paid * mixMult;
+
+      var row = { m: m, label: MONTHS[m], spend: S, paid: paid, organic: organic, newC: newC, prem: prem, sat: sat,
+        cac: paid > 0 ? S / paid : null, byType: [], firstOrders: sum(first), repeatOrders: sum(rep) };
+      var k = { orders: 0, R: 0, C: 0, Fd: 0, Fc: 0, cm1: 0, dmg: 0, ret: 0, pay: 0, svc: 0, cm2: 0 };
+      for (i = 0; i < nT; i++) {
+        var o = first[i] + rep[i];
+        row.byType.push({ first: first[i], repeat: rep[i], orders: o });
+        k.orders += o;
+        ['R', 'C', 'Fd', 'Fc', 'cm1', 'dmg', 'ret', 'pay', 'svc', 'cm2'].forEach(function (f) { k[f] += o * U[i][f]; });
+      }
+      for (var f in k) row[f] = k[f];
+      row.cm3 = row.cm2 - S;
+      row.overhead = m >= 6 ? num(inp.ohLate) : num(inp.ohEarly);
+      row.launch = m === 0 ? num(inp.launch) : 0;
+      row.op = row.cm3 - row.overhead - row.launch;
+      months.push(row);
+    }
+
+    var cum = 0;
+    months.forEach(function (r) { cum += r.op; r.cum = cum; });
+    var T = { spend: 0, paid: 0, organic: 0, newC: 0, firstOrders: 0, repeatOrders: 0, orders: 0, R: 0, C: 0, Fd: 0, Fc: 0,
+      cm1: 0, dmg: 0, ret: 0, pay: 0, svc: 0, cm2: 0, cm3: 0, overhead: 0, launch: 0, op: 0 };
+    months.forEach(function (r) { for (var f in T) T[f] += r[f]; });
+    T.aov = T.orders > 0 ? T.R / T.orders : 0;
+    T.cmPct = T.R > 0 ? T.cm2 / T.R : 0;
+    T.cac = T.paid > 0 ? T.spend / T.paid : null;
+    T.byType = U.map(function (u, i) {
+      var o = 0, fo = 0, ro = 0;
+      months.forEach(function (r) { o += r.byType[i].orders; fo += r.byType[i].first; ro += r.byType[i].repeat; });
+      return { orders: o, first: fo, repeat: ro };
+    });
+    var beMonth = null;
+    for (var mm = 0; mm < NM; mm++) if (months[mm].op > 0) { beMonth = mm; break; }
+    var cumBe = null;
+    for (mm = 0; mm < NM; mm++) if (months[mm].cum >= 0) { cumBe = mm; break; }
+
+    // steady-state reference (September on, no scale effect)
+    var inv2 = 0; inp.ch.forEach(function (c, ci) { inv2 += chW[ci] / Math.max(1e-9, num(c.cac)); });
+    var chBlendSS = inv2 > 0 ? 1 / inv2 : 0;
+    var fyBase = baseAcc.den > 0 ? baseAcc.spend / baseAcc.den : chBlendSS * fp;
+
+    // LTV by segment
+    var segments = inp.seg.map(function (sg, s) {
+      var acc = segAcc[s];
+      var firstCM2, firstR;
+      if (acc.newC > 0) { firstCM2 = acc.cm2 / acc.newC; firstR = acc.rev / acc.newC; }
+      else {
+        var mx = mixAt(sg, 0.5); firstCM2 = 0; firstR = 0;
+        for (var i2 = 0; i2 < nT; i2++) { firstCM2 += mx[i2] * U[i2].cm2; firstR += mx[i2] * U[i2].R; }
+      }
+      var repCM2 = sg.repeatSingle ? U[0].cm2 : firstCM2;
+      var ltv12 = firstCM2 + p(sg.r12) * repCM2;
+      var ltv36 = firstCM2 + p(sg.r36) * repCM2;
+      var cac;
+      if (acc.paid > 0) cac = acc.spendAttr / acc.paid;
+      else { var mxD = mixAt(sg, 1), sm = 0; for (var j = 0; j < nT; j++) sm += mxD[j] * num(inp.typeMult[j], 1); cac = chBlendSS * fp * sm; }
+      var payback = null, cumv = 0;
+      for (var mo = 1; mo <= 36; mo++) {
+        if (mo === 1) cumv += firstCM2;
+        else if (mo >= 3 && mo <= 12) cumv += p(sg.r12) / 10 * repCM2;
+        else if (mo >= 13) cumv += (p(sg.r36) - p(sg.r12)) / 24 * repCM2;
+        if (cumv >= cac) { payback = mo; break; }
+      }
+      return { name: sg.name, firstCM2: firstCM2, firstR: firstR, repCM2: repCM2, ltv12: ltv12, ltv36: ltv36, cac: cac,
+        r12x: cac > 0 ? ltv12 / cac : null, r36x: cac > 0 ? ltv36 / cac : null, payback: payback, newC: acc.newC };
+    });
+
+    var typeCAC = U.map(function (u, i) { return fyBase * num(inp.typeMult[i], 1); });
+    var channels = inp.ch.map(function (c, ci) {
+      var x = chTot[ci];
+      return { name: c.name, spend: x.spend, cust: x.cust, cac: x.cust > 0 ? x.spend / x.cust : null,
+        roas: x.spend > 0 ? x.rev / x.spend : null, bench: c.roasBench };
+    });
+    return { months: months, T: T, U: U, segments: segments, typeCAC: typeCAC, channels: channels,
+      beMonth: beMonth, cumBe: cumBe, budget: B, fixed: T.overhead + T.launch, ssBlend: chBlendSS, fyBase: fyBase };
+  }
+
+  /* ---------- Objective solver ---------- */
+  function grid(max, fine) {
+    var g = [], step1 = fine ? 2500 : 10000, step2 = fine ? 12500 : 50000;
+    for (var b = 0; b <= Math.min(250000, max); b += step1) g.push(b);
+    for (b = 250000 + step2; b <= max; b += step2) g.push(b);
+    if (g[g.length - 1] !== max) g.push(max);
+    return g;
+  }
+
+  function objectiveFn(inp, obj) {
+    obj = obj || inp.obj;
+    if (obj.mode === 'loss') return { target: -Math.abs(num(obj.lossCap)), metric: function (r) { return r.T.op; }, want: 'max' };
+    if (obj.mode === 'be') {
+      if (obj.beBasis === 'op') return { target: 0, metric: function (r) { return r.T.op; }, want: 'min' };
+      return { target: 0, metric: function (r) { return r.T.cm3; }, want: 'max', positiveOnly: true };
+    }
+    if (obj.profitMode === 'pct') {
+      var pc = p(obj.profitPct);
+      return { target: 0, metric: function (r) { return r.T.op - pc * r.T.R; }, want: 'min' };
+    }
+    return { target: num(obj.profitUsd), metric: function (r) { return r.T.op; }, want: 'min' };
+  }
+
+  function bisect(inp, fn, lo, hi, loOK) {
+    // lo/hi bracket a crossing; loOK says whether lo is feasible
+    for (var it = 0; it < 40 && hi - lo > 1; it++) {
+      var mid = (lo + hi) / 2;
+      var ok = fn.metric(simulate(inp, mid)) >= fn.target - 1e-6;
+      if (ok === loOK) lo = mid; else hi = mid;
+    }
+    return loOK ? lo : hi;
+  }
+
+  function feasibleRange(inp, fn, fine) {
+    var g = grid(MAX_BUDGET, fine), vals = g.map(function (b) { return fn.metric(simulate(inp, b)); });
+    var ok = vals.map(function (v, i) { return v >= fn.target - 1e-6 && !(fn.positiveOnly && g[i] === 0); });
+    var best = -Infinity, bestB = 0;
+    vals.forEach(function (v, i) { if (v > best) { best = v; bestB = g[i]; } });
+    var first = ok.indexOf(true), last = ok.lastIndexOf(true);
+    return { g: g, vals: vals, ok: ok, first: first, last: last, best: best, bestB: bestB };
+  }
+
+  function solve(inp, obj, opt) {
+    obj = obj || inp.obj;
+    var fn = objectiveFn(inp, obj);
+    var fr = feasibleRange(inp, fn, true);
+    var res = { mode: obj.mode, basis: obj.beBasis, target: fn.target, best: fr.best, bestB: fr.bestB, feasible: fr.first >= 0 };
+    if (fr.first < 0) {
+      // the CM3 break-even case with no positive budget: CM3 is 0 only at $0
+      if (!(opt && opt.noLevers)) res.levers = levers(inp, obj, fn, fr);
+      return res;
+    }
+    var g = fr.g;
+    var lo = fr.first === 0 ? g[0] : bisect(inp, fn, g[fr.first - 1], g[fr.first], false);
+    var hi = fr.last === g.length - 1 ? g[g.length - 1] : bisect(inp, fn, g[fr.last], g[fr.last + 1], true);
+    res.min = Math.round(lo); res.max = Math.round(hi);
+    res.capped = fr.last === g.length - 1;
+    res.budget = fn.want === 'max' ? res.max : res.min;
+    var r = simulate(inp, res.budget);
+    res.op = r.T.op; res.cm3 = r.T.cm3; res.revenue = r.T.R; res.beMonth = r.beMonth;
+    return res;
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function canReach(inp, fn) {
+    var fr = feasibleRange(inp, fn, false);
+    return fr.first >= 0;
+  }
+
+  function levers(inp, obj, fn, fr) {
+    var out = {};
+    // CAC needed: scale both channels' CAC down
+    var nowBlend = simulate(inp, 0).ssBlend;
+    var lo = 0.02, hi = 1;
+    var test = function (k) { var x = clone(inp); x.ch.forEach(function (c) { c.cac = c.cac * k; }); return canReach(x, objectiveFn(x, obj)); };
+    if (test(lo)) {
+      for (var i = 0; i < 22; i++) { var mid = (lo + hi) / 2; if (test(mid)) lo = mid; else hi = mid; }
+      out.cac = { now: nowBlend, need: nowBlend * lo };
+    } else out.cac = { now: nowBlend, need: null };
+    // AOV needed: scale every order type's AOV up
+    var r0 = simulate(inp, inp.budget > 0 ? inp.budget : 50000);
+    var aovNow = r0.T.byType.reduce(function (s, x, i) { return s + x.first * r0.U[i].aov; }, 0) / Math.max(1e-9, r0.T.firstOrders);
+    var testA = function (k) { var x = clone(inp); x.types.forEach(function (t) { t.aov = t.aov * k; }); return canReach(x, objectiveFn(x, obj)); };
+    lo = 1; hi = 6;
+    if (testA(hi)) {
+      for (i = 0; i < 22; i++) { mid = (lo + hi) / 2; if (testA(mid)) hi = mid; else lo = mid; }
+      out.aov = { now: aovNow, need: aovNow * hi };
+    } else out.aov = { now: aovNow, need: null };
+    // Overhead ceiling (only where the target is on operating income)
+    if (!(obj.mode === 'be' && obj.beBasis !== 'op')) {
+      var nowOH = (num(inp.ohEarly) * 6 + num(inp.ohLate) * 3) / 9;
+      var gap = fn.target - fr.best; // how far the best budget falls short
+      var allowed = nowOH * 9 - gap;
+      out.overhead = { now: nowOH, need: allowed > 0 ? allowed / 9 : null };
+    }
+    return out;
+  }
+
+  /* Operating income across a range of budgets, for the chart. */
+  function curve(inp, maxB, n) {
+    var pts = [];
+    for (var i = 0; i <= n; i++) {
+      var b = maxB * i / n, r = simulate(inp, b);
+      pts.push({ b: b, op: r.T.op, cm3: r.T.cm3, rev: r.T.R });
+    }
+    return pts;
+  }
+
+  /* Sensitivity: operating income with each input moved 20% each way. */
+  var SENS = [
+    { key: 'cac', label: 'Channel CAC', apply: function (x, k) { x.ch.forEach(function (c) { c.cac *= k; }); } },
+    { key: 'aov', label: 'Order values (AOV)', apply: function (x, k) { x.types.forEach(function (t) { t.aov *= k; }); } },
+    { key: 'dealer', label: 'Dealer cost (% of retail)', apply: function (x, k) { x.dealer *= k; } },
+    { key: 'budget', label: 'Media budget', apply: function (x, k) { x.budget *= k; } },
+    { key: 'org', label: 'Organic and owned lift', apply: function (x, k) { x.orgStart *= k; x.orgEnd *= k; } },
+    { key: 'repeat', label: 'Repeat rates', apply: function (x, k) { x.seg.forEach(function (s) { s.r12 *= k; s.r36 *= k; }); } },
+    { key: 'ret', label: 'Return rate', apply: function (x, k) { x.ret *= k; } },
+    { key: 'oh', label: 'Overhead', apply: function (x, k) { x.ohEarly *= k; x.ohLate *= k; } }
+  ];
+  function sensitivity(inp) {
+    var base = simulate(inp).T.op;
+    return { base: base, rows: SENS.map(function (s) {
+      var lo = clone(inp), hi = clone(inp);
+      s.apply(lo, 0.8); s.apply(hi, 1.2);
+      var a = simulate(lo).T.op, b = simulate(hi).T.op;
+      return { key: s.key, label: s.label, down: a, up: b, swing: Math.abs(b - a) };
+    }).sort(function (x, y) { return y.swing - x.swing; }) };
+  }
+
+  /* QA: P&L totals tie to unit economics by order type */
+  function tieOut(r) {
+    var cm2 = 0, rev = 0;
+    r.U.forEach(function (u, i) { cm2 += r.T.byType[i].orders * u.cm2; rev += r.T.byType[i].orders * u.R; });
+    return { cm2Diff: Math.abs(cm2 - r.T.cm2), revDiff: Math.abs(rev - r.T.R) };
+  }
+
+  var api = { MONTHS: MONTHS, ZONES: ZONES, MAX_BUDGET: MAX_BUDGET, SCENARIO_BUDGETS: SCENARIO_BUDGETS, UPSIDE: UPSIDE,
+    defaults: defaults, preset: preset, unitEcon: unitEcon, simulate: simulate, solve: solve, curve: curve,
+    sensitivity: sensitivity, tieOut: tieOut, objectiveFn: objectiveFn };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DoorstepEngine = api;
+})(this);
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const E = window.DoorstepEngine;
+const $ = id => document.getElementById(id);
+const PRESET_KEYS = ['conservative', 'base', 'aggressive', 'upside'];
+const LS = 'doorstep-fy27-sim-v1';
+let mem = {};
+const store = {
+  get() { try { const v = localStorage.getItem(LS); return v ? JSON.parse(v) : mem; } catch (e) { return mem; } },
+  set(v) { mem = v; try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- formatting ---------- */
+const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+function usd(v) { if (v == null || !isFinite(v)) return '–'; const r = Math.round(v) || 0; return r < 0 ? '($' + nf0.format(-r) + ')' : '$' + nf0.format(r); }
+function usdK(v) {
+  if (v == null || !isFinite(v)) return '–';
+  const a = Math.abs(v); let s;
+  if (a >= 999500) s = '$' + (a / 1e6).toFixed(a >= 9.95e6 ? 0 : 2).replace(/\.?0+$/, '') + 'M';
+  else if (a >= 10000) s = '$' + nf0.format(Math.round(a / 1000)) + 'K';
+  else if (a >= 1000) s = '$' + (a / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  else s = '$' + nf0.format(Math.round(a));
+  return v < 0 && Math.round(a) > 0 ? '(' + s + ')' : s;
+}
+const isNeg = v => Math.round(v) < 0;
+const fig = (v, f = usd) => `<span class="fig${isNeg(v) ? ' neg' : ''}">${f(v)}</span>`;
+const pct = v => (v == null || !isFinite(v)) ? '–' : nf1.format(v * 100) + '%';
+const mult = v => (v == null || !isFinite(v)) ? '–' : nf1.format(v) + 'x';
+
+/* ---------- state ---------- */
+function presetState(key) { return E.preset(key); }
+let S = presetState('base');
+let scen = 'base';
+let savedDiff = null;
+let hist = [];
+const snap = () => JSON.stringify({ S, scen });
+let lastCommit = snap();
+let selType = 2;
+let R = null, SOL = null;
+
+function get(o, path) { return path.split('.').reduce((a, k) => a == null ? a : a[k], o); }
+function set(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+function flatten(o, pre = '', out = {}) {
+  for (const k in o) { const v = o[k], p = pre ? pre + '.' + k : k; if (v && typeof v === 'object') flatten(v, p, out); else out[p] = v; }
+  return out;
+}
+function diff(st) { const a = flatten(st), b = flatten(E.defaults()), d = {}; for (const k in a) if (a[k] !== b[k]) d[k] = a[k]; return d; }
+function fromDiff(d) { const st = E.defaults(); const keys = flatten(st); for (const k in d) if (k in keys) set(st, k, d[k]); return st; }
+function baseline() { return scen === 'saved' && savedDiff ? fromDiff(savedDiff) : presetState(PRESET_KEYS.includes(scen) ? scen : 'base'); }
+
+/* ---------- input metadata ---------- */
+const SRC = {
+  afa: 'AFA Stores catalog pull, Oct 22, 2026.',
+  spec: 'Spec v1.0 assumption.',
+  metro: "Metro's rate, via Gabe. Open item: AM Trucking's Northeast lane rates replace it when we have them.",
+  gabe: 'Per Gabe.',
+  asm: 'Assumption.',
+  added: 'Added in the build, not in spec v1.0. Assumption.'
+};
+const MON = E.MONTHS;
+const TIPS = {};
+function T(k, d, def, range, src) { TIPS[k] = `<p>${d}</p><p class="meta"><b>Default:</b> ${def}${range ? ' · <b>Range:</b> ' + range : ''}</p><p class="meta"><b>Source:</b> ${src}</p>`; }
+const U = { usd: ['$', ''], usd2: ['$', ''], pct: ['', '%'], x: ['', '×'], n: ['', ''], cf: ['', 'CF'], usdcf: ['$', '/CF'], usdmo: ['$', '/mo'], usdship: ['$', '/ship'], usditem: ['$', '/item'], pts: ['', 'pts'] };
+const STEP = { usd: 1, usd2: 0.01, pct: 1, x: 0.05, n: 1, cf: 1, usdcf: 0.05, usdmo: 50, usdship: 1, usditem: 1, pts: 0.1 };
+
+function ib(k, label) { return `<button type="button" class="i" data-tipk="${k}" aria-label="About ${esc(label)}">i</button>`; }
+function fld(k, label, u, o = {}) {
+  const id = 'f-' + k.replace(/\./g, '-');
+  if (u === 'bool') return `<div class="fld" data-f="${k}"><label class="sw2" for="${id}"><input type="checkbox" id="${id}" data-k="${k}"> ${label} ${ib(k, label)}</label></div>`;
+  const [pre, suf] = U[u];
+  return `<div class="fld" data-f="${k}"><div class="fl"><label for="${id}">${label}</label>${ib(k, label)}</div><button type="button" class="rst" data-reset="${k}">Reset</button><div class="box">${pre ? `<span>${pre}</span>` : ''}<input id="${id}" data-k="${k}" type="number" inputmode="decimal" step="${o.step || STEP[u]}" min="${o.min ?? 0}"${o.max != null ? ` max="${o.max}"` : ''}>${suf ? `<span>${suf}</span>` : ''}</div></div>`;
+}
+function cell(k, u, o = {}) {
+  const id = 'f-' + k.replace(/\./g, '-'); const [pre, suf] = U[u];
+  return `<div class="cell" data-c="${k}">${pre ? `<span>${pre}</span>` : ''}<input id="${id}" data-k="${k}" aria-label="${esc(o.aria || k)}" type="number" inputmode="decimal" step="${o.step || STEP[u]}" min="${o.min ?? 0}"${o.max != null ? ` max="${o.max}"` : ''}>${suf ? `<span>${suf}</span>` : ''}</div>`;
+}
+const TYPE_NAMES = ['Single item', 'One large piece', 'Room bundle', 'Whole-unit kit'];
+const TYPE_SHORT = ['Single', 'Large piece', 'Bundle', 'Kit'];
+const MIXC = ['#93a698', '#0c1610', '#3f6b31', '#e8b85c'];
+const TYPE_BASIS = [
+  'Median price of first-wave SKUs under 50 lb ($242).',
+  'Furniture of America Agata sofa, NX6001DG-SF ($1,088, 214 lb).',
+  'Baxton Acosta queen bed CF9434, Manhattan Comfort Coney dresser and nightstand 185GMC1, Amara nightstand NS006-NA, Safavieh Abstract 6x9 rug ABT344B-6, Safavieh Harvey lamp CTL1024B.',
+  'The room bundle plus the Agata sofa, Duane coffee and end table 2-NC-12GLF-BK, Modway Revolve dining set EEI-887 and Bradley TV stand 228BMC6.'
+];
+const TYPE_DEF = E.defaults().types;
+
+/* tooltips for every input */
+T('budget', 'Total paid media from April to December 2027, spread across months by the spend curve.', '$50K Base, $25K Conservative, $100K Aggressive', '$0 to $1M', 'Spec v1.0 scenarios.');
+MON.forEach((m, i) => T('curve.' + i, `Share of the year's media budget spent in ${m}. The nine shares are scaled to 100%, so they don't need to add up exactly.`, E.defaults().curve[i] + '%: a launch burst in April and a holiday peak in November and December', '0 to 100%', SRC.asm));
+T('ch.0.share', 'Share of the media budget that goes to Google Search and Shopping. ChatGPT Ads gets the rest.', '80%', '0 to 100%', 'Spec v1.0. Open item: confirm the 80/20 split.');
+T('ch.0.cac', 'Cost to win one new customer through Google once the store has reviews and ad history. The launch premium, order-type multipliers, freight penalty and scale effect apply on top.', '$130', '$40 to $500', 'Benchmarks: furniture cost per acquisition was $156.72 in 2024 (eMarketer); Google Shopping for home and furniture runs about 6.1 ROAS (Shopify); home and furniture stores convert at about 1.41% (Qikify, citing Dynamic Yield).');
+T('ch.1.cac', 'Cost to win one new customer through ChatGPT Ads at steady state.', '$160', '$40 to $500', 'Assumption. A test channel with no benchmark yet.');
+T('premium', 'CAC multiplier in April. A new store has no reviews and no ad history. It falls in a straight line to 1.0x by September.', '1.6x', '1.0 to 3.0x', SRC.asm);
+TYPE_NAMES.forEach((n, i) => T('typeMult.' + i, `How much harder it is to win a customer whose first order is ${n.toLowerCase()}. The month's blended CAC weights these by the order mix.`, E.defaults().typeMult[i] + 'x', '0.5 to 3.0x', 'Spec v1.0 assumption: bundles and kits are bigger decisions.'));
+T('orgStart', "Extra new customers on top of paid ones in April, as a share of paid. Covers SEO, AI shopping assistants, STR communities, referrals and Gabe's network.", '10%', '0 to 100%', SRC.spec);
+T('orgEnd', 'Organic and owned lift in December. It rises in a straight line from April.', '30%', '0 to 100%', SRC.spec);
+T('satRef', 'Monthly paid spend above which CAC starts to rise. Without a scale effect the model is a straight line, and any budget that earns back more than $1 per $1 would say to spend without limit.', '$5,000 a month', '$1,000 to $100,000', SRC.added);
+T('satStep', 'How much CAC rises each time monthly spend doubles above the threshold. Set it to 0% for spec v1.0 behavior, where CAC is the same at any spend.', '15%', '0 to 50%', SRC.added);
+T('homeShare', "Home shoppers' share of new customers. STR hosts are the rest.", '85% home shoppers, 15% STR hosts', '0 to 100%', SRC.spec);
+[0, 1].forEach(s => {
+  ['mixA', 'mixD'].forEach((p, pi) => TYPE_NAMES.forEach((n, i) => T(`seg.${s}.${p}.${i}`, `Share of ${['home shopper', 'STR host'][s]} first orders that are ${n.toLowerCase()} in ${pi ? 'December' : 'April'}. The mix moves in a straight line from April to December, and each row is scaled to 100%.`, E.defaults().seg[s][p][i] + '%', '0 to 100%', SRC.spec)));
+  T(`seg.${s}.r12`, 'Expected repeat orders per customer within 12 months. Repeats are spread evenly from the customer\'s third month, so FY2027 sees at most seven months of them.', E.defaults().seg[s].r12 + '%', '0 to 200%', SRC.spec);
+  T(`seg.${s}.r36`, 'Expected repeat orders per customer within 36 months. Used for 36-month LTV. Months 13 to 36 add the difference evenly.', E.defaults().seg[s].r36 + '%', '0 to 300%', SRC.spec);
+});
+TYPE_NAMES.forEach((n, i) => {
+  T(`types.${i}.aov`, `Average order value before add-ons. Based on: ${TYPE_BASIS[i]}`, usd(TYPE_DEF[i].aov), '', SRC.afa);
+  T(`types.${i}.items`, 'Line items in the order. Damage and returns are counted per line item.', String(TYPE_DEF[i].items), '', SRC.afa);
+  T(`types.${i}.cf`, 'Estimated cubic feet. See the Est. CF column note for the method.', TYPE_DEF[i].ltl ? '~' + TYPE_DEF[i].cf + ' CF' : 'n/a (parcel)', '', SRC.afa);
+  T(`types.${i}.origins`, 'Average number of vendors the order ships from. Each origin is its own shipment with its own minimum.', String(TYPE_DEF[i].origins), '1 to 5', SRC.spec);
+  T(`types.${i}.ltl`, 'Parcel uses the per-item parcel rate. LTL uses cubic feet, the per-shipment minimum, zone, fuel and residential delivery.', TYPE_DEF[i].ltl ? 'LTL' : 'Parcel', '', SRC.spec);
+});
+TIPS.hdrCF = '<p>Cubic feet are estimated from AFA\'s shipping weights divided by an assumed packed density per category: upholstery 3.5 lb per CF, assembled case goods 7, flat-pack case goods 12, rugs 15, lamps and decor 4. The 214 lb Agata sofa ÷ 3.5 gives about 61 CF. As a check, Modway\'s Holland 85" sofa in the Doorstep 360 catalog measures 85.5 × 37.5 × 32 in, about 59 CF. These estimates get replaced with carton dimensions from vendor spec sheets once we\'re approved.</p>';
+TIPS.hdrOrig = '<p>Average origins is fractional on purpose. It stands for curation policy: how often a bundle ships from one vendor versus two. 1.5 means half the orders ship from one vendor and half from two.</p>';
+TIPS.hdrAOV = '<p>Average order value before styling add-ons and build-your-truck items. Hover the (i) on each row for the AFA SKUs behind it.</p>';
+TIPS.hdrItems = '<p>Line items in the order. Damage and returns are counted per line item, so kits carry the most incidents.</p>';
+TIPS.hdrShip = '<p>Parcel: the per-item parcel rate. LTL: cubic feet × rate, with the per-shipment minimum applied once per origin, then zone, fuel and residential delivery.</p>';
+T('styleRate', 'Share of large-piece, bundle and kit orders that add styling items with no MAP limits.', '25%', '0 to 100%', SRC.spec);
+T('styleVal', 'Retail value of the styling items added to an order. They ride in the same shipment.', '$120', '$0 to $1,000', SRC.spec);
+T('bundleDisc', 'Discount applied only to the non-MAP styling items in bundle and kit orders. MAP items always sell at full price, so no bundle can price below the sum of its MAP prices.', '10%', '0 to 50%', SRC.spec);
+T('truckRate', 'Share of bundle and kit orders that add one more item to the shipment. It rides inside the existing minimum, so it adds no freight.', '15%', '0 to 100%', SRC.spec);
+T('truckVal', 'Retail value of the extra build-your-truck item. It carries normal dealer cost.', '$250', '$0 to $2,000', SRC.spec);
+T('dealer', 'What Doorstep pays the vendor, as a share of retail.', '70%', '60 to 80%', 'Assumption. Open item: dealer costs from Gabe\'s three vendors.');
+T('styleCost', 'Cost of non-MAP styling items as a share of their retail price.', '55%', '30 to 80%', SRC.spec);
+T('payShare', 'MAP stops us raising item prices to cover freight, so free shipping means Doorstep absorbs it. 0% means the customer pays all freight. 100% means free shipping, as at AFA.', '0%', '0 to 100%', SRC.spec);
+T('freightPen', 'Extra CAC when shoppers see a freight charge at checkout. It applies in full when Doorstep pays 0% and shrinks in step as Doorstep pays more.', '+15%', '0 to 50%', SRC.asm);
+T('ltlRate', 'LTL price per cubic foot, before zone and fuel.', '$3.00 per CF', '$1 to $10', SRC.metro);
+T('minCF', 'Minimum billable cubic feet per shipment, applied once per origin. 75 CF at $3 is $225. Calibration flag: Gabe\'s ~$125 for New Jersey to New Jersey sits below this minimum.', '75 CF ($225)', '0 to 200 CF', SRC.metro);
+T('fuel', 'Fuel surcharge on LTL linehaul.', '20%', '0 to 50%', SRC.gabe);
+T('resi', 'Residential delivery and liftgate, per shipment (per origin).', '$60 per shipment', '$0 to $250', SRC.asm);
+T('parcel', 'Parcel shipping per item for orders that ship by parcel.', '$35 per item', '$0 to $100', SRC.asm);
+T('vendorParcel', 'Turn on if the vendor includes parcel shipping in the dropship price, which makes parcel freight $0.', 'Off', '', 'Open item: whether Manhattan Comfort and Modway include parcel shipping.');
+E.ZONES.forEach((z, i) => {
+  T('zoneMult.' + i, `LTL rate multiplier for ${z}, relative to the Northeast.`, E.defaults().zoneMult[i] + 'x', '0.5 to 4x', i === 4 ? 'Gabe: California runs about double.' : SRC.spec);
+  T('zoneMix.' + i, `Share of LTL orders delivered to ${z}. Shares are scaled to 100%.`, E.defaults().zoneMix[i] + '%', '0 to 100%', 'Spec v1.0: starting with Northeast lanes.');
+});
+T('dmg', 'Share of line items that arrive damaged.', '7% (10% downside)', '0 to 30%', SRC.spec);
+T('dmgKeep', 'Share of damage cases where the customer keeps the item at a discount.', '50%', '0 to 100%', SRC.spec);
+T('dmgDisc', 'Discount given when the customer keeps a damaged item.', '15% of the item price', '0 to 100%', SRC.spec);
+T('dmgPart', 'Share of damage cases fixed by sending a part.', '30%', '0 to 100%', SRC.spec);
+T('partCost', 'Cost of a replacement part, shipped.', '$50', '$0 to $500', SRC.spec);
+T('dmgRepl', 'Share of damage cases that need a full replacement. The replacement costs the item\'s dealer cost plus its share of freight.', '20%', '0 to 100%', SRC.spec);
+T('recov', 'Share of a replacement\'s cost recovered from the carrier or vendor.', '50%', '0 to 100%', SRC.spec);
+T('ret', 'Share of line items returned. Doorstep refunds the full price and pays return freight equal to the item\'s share of outbound freight. The customer pays no restocking fee.', '6% (12% downside)', '0 to 40%', SRC.spec);
+T('restock', 'Restocking fee the vendor keeps. The vendor credits dealer cost minus this fee.', '15%', '0 to 50%', SRC.spec);
+T('card', 'Card processing rate on everything the customer pays, shipping included.', '2.9%', '0 to 6%', SRC.spec);
+T('cardFix', 'Fixed card fee per order.', '$0.30', '$0 to $2', SRC.spec);
+T('bnpl', 'Share of orders paid with buy-now-pay-later.', '20%', '0 to 100%', SRC.spec);
+T('bnplFee', 'Extra fee on buy-now-pay-later orders, in percentage points.', '3 points', '0 to 10', SRC.spec);
+T('cb', 'Chargeback losses as a share of revenue.', '0.3%', '0 to 3%', SRC.spec);
+T('svcOrder', 'Customer service cost on every order.', '$6 per order', '$0 to $50', SRC.spec);
+T('svcInc', 'Customer service cost for each damage or return incident.', '$35 per incident', '$0 to $200', SRC.spec);
+T('ohEarly', 'One monthly total for all overhead from April to September. The items it covers are listed above, without individual amounts.', '$1,750 a month', '$0 to $50,000', SRC.spec);
+T('ohLate', 'Monthly overhead from October to December, when the customer care hire starts.', '$3,250 a month', '$0 to $50,000', SRC.spec);
+T('launch', 'One-off launch costs in April for the launch video and creative.', '$8,000', '$0 to $100,000', SRC.spec);
+
+const UPS = {
+  dealer: "65%. Inside the spec's 60 to 80% range. Dealer costs from Gabe's three vendors confirm or replace it.",
+  'ch.0.cac': "$113. Set so the all-in steady-state CAC, after the order-mix and freight multipliers, matches eMarketer's $156.72 furniture cost per acquisition for 2024.",
+  homeShare: '75% home shoppers, 25% STR hosts. Assumption: STR-targeted campaigns, STR communities and Gabe\'s network. This is the softest of the three.'
+};
+for (const k in UPS) TIPS[k] += `<p class="meta"><b>Upside:</b> ${UPS[k]}</p>`;
+TIPS.scenarios = '<p>Conservative, Base and Aggressive use the same assumptions and differ only in media budget: $25K, $50K and $100K.</p><p>Upside spends $100K, like Aggressive, and changes three assumptions, each with a source: dealer cost 65%, Google CAC $113 and STR hosts at 25% of new customers. Hover the (i) on each for its source.</p><p class="meta">Every scenario is editable. Save keeps your own version.</p>';
+/* ---------- drawer markup ---------- */
+function groupHTML(id, title, gist, body, open) {
+  return `<details class="grp" id="g-${id}"${open ? ' open' : ''}><summary><h3>${title}</h3><span class="gist" id="gist-${id}">${gist}</span><span class="cnt" id="cnt-${id}"></span></summary><div class="gbody">${body}</div></details>`;
+}
+function mixTable(s) {
+  return `<div class="scroll"><table class="it"><thead><tr><th></th>${TYPE_SHORT.map(n => `<th>${n}</th>`).join('')}<th>Mix</th></tr></thead><tbody>${['mixA', 'mixD'].map((p, pi) =>
+    `<tr><td>${pi ? 'December' : 'April'}</td>${TYPE_SHORT.map((n, i) => `<td>${cell(`seg.${s}.${p}.${i}`, 'pct', { aria: `${n}, ${pi ? 'December' : 'April'}`, max: 100 })}</td>`).join('')}<td><div class="mixbar" id="mb-${s}-${p}"></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function buildDrawer() {
+  const segs = ['Home shoppers', 'STR hosts'];
+  const g = [];
+  g.push(groupHTML('mkt', 'Marketing', '', `
+    <div class="flds">${fld('budget', 'FY2027 media budget', 'usd', { step: 1000, max: 1000000 })}${fld('premium', 'Launch premium in April', 'x', { min: 1, max: 3 })}${fld('orgStart', 'Organic lift, April', 'pct', { max: 100 })}${fld('orgEnd', 'Organic lift, December', 'pct', { max: 100 })}</div>
+    <div><div class="subh">Monthly spend curve <button type="button" class="i" data-tip="Share of the year's media budget in each month. Shares are scaled to 100%. The dollars under each month follow your plan.">i</button></div>
+      <div class="curve">${MON.map((m, i) => `<div class="cv"><div class="bar2"><i id="cvb-${i}"></i></div>${cell('curve.' + i, 'pct', { aria: m + ' share of budget', max: 100 })}<span>${m}</span><span class="usd" id="cvu-${i}"></span></div>`).join('')}</div></div>
+    <div><div class="subh">Paid channels</div>
+      <div class="scroll"><table class="it"><thead><tr><th>Channel</th><th><span class="hd">Share of budget</span></th><th><span class="hd">Steady-state CAC</span></th><th><span class="hd">Implied ROAS <button type="button" class="i" data-tip="Return on ad spend: first-order revenue from the channel's paid customers ÷ its spend, across FY2027 at your plan. Google is checked against about 6.1 for home and furniture (Shopify). It's flagged when it's more than 30% away from the benchmark.">i</button></span></th></tr></thead><tbody>
+      <tr><td>Google Search and Shopping ${ib('ch.0.cac', 'Google CAC')}<span class="uptag" id="upG" hidden>Upside</span></td><td>${cell('ch.0.share', 'pct', { aria: 'Google share of budget', max: 100 })}</td><td>${cell('ch.0.cac', 'usd', { aria: 'Google CAC', min: 1 })}</td><td id="roas-0"></td></tr>
+      <tr><td>ChatGPT Ads ${ib('ch.1.cac', 'ChatGPT Ads CAC')}</td><td><span class="mono" id="ch1share"></span></td><td>${cell('ch.1.cac', 'usd', { aria: 'ChatGPT Ads CAC', min: 1 })}</td><td id="roas-1"></td></tr>
+      </tbody></table></div>
+      <p class="note">CAC benchmarks: furniture cost per acquisition was $156.72 in 2024 (<a href="https://www.emarketer.com/content/industry-kpi-data-shows-higher-cpa-furniture">eMarketer</a>); Google Shopping for home and furniture runs about 6.1 ROAS (<a href="https://www.shopify.com/blog/roas-benchmarks-by-industry">Shopify</a>); home and furniture stores convert at about 1.41% (<a href="https://qikify.com/blogs/all-articles/average-ecommerce-conversion-rate-high-ticket-sales">Qikify, citing Dynamic Yield</a>).</p></div>
+    <div><div class="subh">CAC multiplier by first-order type</div><div class="flds">${TYPE_NAMES.map((n, i) => fld('typeMult.' + i, n, 'x', { min: 0.5, max: 3 })).join('')}</div></div>
+    <div><div class="subh">Scale effect</div>
+      <p class="flag">Added in the build, not in spec v1.0. Without it, CAC stays flat at any spend, and once a media dollar earns back more than a dollar the model says to spend without limit. Set the rise to 0% to see spec v1.0 behavior.</p>
+      <div class="flds" style="margin-top:12px">${fld('satRef', 'Starts above', 'usdmo', { step: 500, min: 500 })}${fld('satStep', 'CAC rise per doubling', 'pct', { max: 100 })}</div></div>
+  `, true));
+  g.push(groupHTML('cust', 'Customers and order mix', '', `
+    <div class="flds">${fld('homeShare', "Home shoppers' share of new customers", 'pct', { max: 100 })}<div class="fld"><div class="fl"><span>STR hosts' share</span></div><div class="box"><span class="mono" id="strShare" style="color:var(--ink)"></span></div></div></div>
+    ${[0, 1].map(s => `<div><div class="subh">${segs[s]}: first-order mix</div>${mixTable(s)}
+      <div class="flds" style="margin-top:10px">${fld(`seg.${s}.r12`, '12-month repeat rate', 'pct', { max: 300 })}${fld(`seg.${s}.r36`, '36-month repeat rate', 'pct', { max: 300 })}<div class="fld"><div class="fl"><span>Repeat orders look like</span></div><p class="note" style="min-height:44px;display:flex;align-items:center">${s ? 'The same mix as the first order (the next unit)' : 'Single items at the single-item AOV ($250)'}</p></div></div></div>`).join('')}
+  `));
+  g.push(groupHTML('types', 'Order types and add-ons', '', `
+    <div class="scroll"><table class="it"><thead><tr><th>Type</th><th><span class="hd">AOV ${'<button type="button" class="i" data-tipk="hdrAOV" aria-label="About AOV">i</button>'}</span></th><th><span class="hd">Line items <button type="button" class="i" data-tipk="hdrItems" aria-label="About line items">i</button></span></th><th><span class="hd">Est. CF <button type="button" class="i" data-tipk="hdrCF" aria-label="About estimated cubic feet">i</button></span></th><th><span class="hd">Avg. origins <button type="button" class="i" data-tipk="hdrOrig" aria-label="About average origins">i</button></span></th><th><span class="hd">Ships by <button type="button" class="i" data-tipk="hdrShip" aria-label="About shipping method">i</button></span></th></tr></thead><tbody>
+    ${TYPE_NAMES.map((n, i) => `<tr><td>${n} ${ib(`types.${i}.aov`, n + ' AOV')}</td><td>${cell(`types.${i}.aov`, 'usd', { aria: n + ' AOV' })}</td><td>${cell(`types.${i}.items`, 'n', { aria: n + ' line items', min: 1 })}</td><td>${cell(`types.${i}.cf`, 'cf', { aria: n + ' cubic feet' })}</td><td>${cell(`types.${i}.origins`, 'n', { aria: n + ' origins', step: 0.1, min: 1, max: 5 })}</td><td><div class="cell" data-c="types.${i}.ltl"><select id="f-types-${i}-ltl" data-k="types.${i}.ltl" aria-label="${n} ships by"><option value="0">Parcel</option><option value="1">LTL</option></select></div></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="flds">${fld('styleRate', 'Orders with styling add-ons', 'pct', { max: 100 })}${fld('styleVal', 'Styling add-on value', 'usd')}${fld('bundleDisc', 'Bundle discount on non-MAP items', 'pct', { max: 50 })}${fld('truckRate', 'Build-your-truck orders', 'pct', { max: 100 })}${fld('truckVal', 'Build-your-truck item value', 'usd')}</div>
+    <p class="note" id="mapCheck"></p>
+  `));
+  g.push(groupHTML('cost', 'Product cost', '', `<div class="flds">${fld('dealer', 'Dealer cost (% of retail)', 'pct', { max: 100 })}${fld('styleCost', 'Styling item cost (% of retail)', 'pct', { max: 100 })}</div>`));
+  g.push(groupHTML('freight', 'Freight', '', `
+    <div class="flds">${fld('payShare', 'Share of freight Doorstep pays', 'pct', { max: 100, step: 5 })}${fld('freightPen', 'CAC penalty for showing freight', 'pct', { max: 100 })}${fld('ltlRate', 'LTL rate', 'usdcf')}${fld('minCF', 'Minimum per shipment', 'cf')}${fld('fuel', 'Fuel surcharge', 'pct', { max: 100 })}${fld('resi', 'Residential and liftgate', 'usdship')}${fld('parcel', 'Parcel', 'usditem')}${fld('vendorParcel', 'Vendor includes parcel shipping', 'bool')}</div>
+    <div><div class="subh">Zones</div><div class="scroll"><table class="it"><thead><tr><th>Zone</th><th>Rate multiplier</th><th>Share of orders</th></tr></thead><tbody>
+      ${E.ZONES.map((z, i) => `<tr><td>${z} ${ib('zoneMult.' + i, z)}</td><td>${cell('zoneMult.' + i, 'x', { aria: z + ' multiplier', min: 0.5, max: 4 })}</td><td>${cell('zoneMix.' + i, 'pct', { aria: z + ' share of orders', max: 100 })}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <p class="flag">Calibration flag: Gabe's ~$125 for New Jersey to New Jersey sits below Metro's $225 minimum, so AM Trucking's actual rates replace these defaults when we have them.</p>
+  `));
+  g.push(groupHTML('dmg', 'Damage and returns', '', `
+    <div class="flds">${fld('dmg', 'Damage rate per line item', 'pct', { max: 100, step: 0.5 })}${fld('dmgKeep', 'Keep at a discount', 'pct', { max: 100 })}${fld('dmgDisc', 'Discount when kept', 'pct', { max: 100 })}${fld('dmgPart', 'Send a part', 'pct', { max: 100 })}${fld('partCost', 'Part cost', 'usd')}${fld('dmgRepl', 'Full replacement', 'pct', { max: 100 })}${fld('recov', 'Recovered on replacements', 'pct', { max: 100 })}</div>
+    <div class="flds">${fld('ret', 'Return rate per line item', 'pct', { max: 100, step: 0.5 })}${fld('restock', 'Vendor restocking fee', 'pct', { max: 100 })}</div>
+    <p class="note">Return freight equals the item's share of outbound freight. A replacement also ships at the item's share of freight.</p>
+  `));
+  g.push(groupHTML('pay', 'Payments and service', '', `<div class="flds">${fld('card', 'Card rate', 'pct', { step: 0.1, max: 10 })}${fld('cardFix', 'Card fee per order', 'usd2')}${fld('bnpl', 'Orders on buy-now-pay-later', 'pct', { max: 100 })}${fld('bnplFee', 'Buy-now-pay-later extra', 'pts', { max: 10 })}${fld('cb', 'Chargebacks', 'pct', { step: 0.1, max: 10 })}${fld('svcOrder', 'Service per order', 'usd')}${fld('svcInc', 'Service per incident', 'usd')}</div>`));
+  g.push(groupHTML('oh', 'Overhead', '', `
+    <div><div class="subh">What the monthly total covers</div><ul class="covers"><li>Shopify and apps</li><li>Maestra (email, SMS and loyalty)</li><li>Insurance</li><li>Bookkeeping and sales tax filing</li><li>A customer care hire from October</li><li>Any post-launch operating team fee</li></ul></div>
+    <div class="flds">${fld('ohEarly', 'Monthly total, Apr to Sep', 'usdmo')}${fld('ohLate', 'Monthly total, Oct to Dec', 'usdmo')}${fld('launch', 'One-off launch costs (April)', 'usd', { step: 500 })}</div>
+  `));
+  $('groups').innerHTML = g.join('');
+}
+
+/* ---------- sync inputs <-> state ---------- */
+function syncInputs() {
+  document.querySelectorAll('#groups [data-k]').forEach(el => {
+    const v = get(S, el.dataset.k);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.tagName === 'SELECT') el.value = v ? '1' : '0';
+    else if (document.activeElement !== el) el.value = +(+v).toFixed(4);
+  });
+  if (document.activeElement !== $('budgetNum')) $('budgetNum').value = S.budget;
+  $('budgetRange').max = Math.max(250000, Math.ceil(S.budget / 50000) * 50000);
+  $('budgetRange').value = S.budget;
+  const o = S.obj;
+  document.querySelectorAll('.seg [data-mode]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === o.mode)));
+  ['loss', 'be', 'profit'].forEach(m => { $('tg-' + m).hidden = o.mode !== m; });
+  if (document.activeElement !== $('lossCap')) $('lossCap').value = o.lossCap;
+  $('beBasis').value = o.beBasis;
+  $('profitMode').value = o.profitMode;
+  if (document.activeElement !== $('profitVal')) $('profitVal').value = o.profitMode === 'pct' ? o.profitPct : o.profitUsd;
+  $('pfPre').textContent = o.profitMode === 'pct' ? '' : '$';
+  $('pfSuf').textContent = o.profitMode === 'pct' ? '% of revenue' : '';
+  markChanged();
+  scenChips();
+}
+function markChanged() {
+  const b = flatten(baseline()), a = flatten(S);
+  const groups = {};
+  document.querySelectorAll('#groups [data-k]').forEach(el => {
+    const k = el.dataset.k; const ch = a[k] !== b[k];
+    const w = el.closest('.fld') || el.closest('.cell');
+    if (w) w.classList.toggle('chg', ch);
+    const g = el.closest('details');
+    if (g && ch) groups[g.id] = (groups[g.id] || 0) + 1;
+  });
+  const up = scen === 'upside' ? flatten(E.preset('upside')) : null, bs = up ? flatten(E.preset('base')) : null;
+  document.querySelectorAll('#groups [data-k]').forEach(el => {
+    const k = el.dataset.k, w = el.closest('.fld') || el.closest('.cell');
+    if (w) w.classList.toggle('ups', !!up && k !== 'budget' && up[k] !== bs[k] && a[k] === up[k]);
+  });
+  let n = 0;
+  document.querySelectorAll('#groups details').forEach(d => { const c = groups[d.id] || 0; n += c; $('cnt-' + d.id.slice(2)).textContent = c ? c + ' changed' : ''; });
+  $('chgCount').textContent = n ? `${n} changed from ${scen === 'saved' ? 'Saved' : scen[0].toUpperCase() + scen.slice(1)}` : '';
+  return n;
+}
+function scenChips() {
+  const n = (() => { const b = flatten(baseline()), a = flatten(S); let c = 0; for (const k in a) if (!k.startsWith('obj.') && a[k] !== b[k]) c++; return c; })();
+  document.querySelectorAll('.scen .chip').forEach(c => {
+    const on = c.dataset.scen === scen;
+    c.setAttribute('aria-pressed', String(on));
+    const base = { conservative: 'Conservative', base: 'Base', aggressive: 'Aggressive', upside: 'Upside', saved: 'Saved' }[c.dataset.scen];
+    c.innerHTML = on && n ? `${base} <span class="ed">· edited</span>` : base;
+  });
+  $('upNote').hidden = scen !== 'upside';
+  if ($('upG')) $('upG').hidden = !(scen === 'upside' && S.ch[0].cac === E.UPSIDE.googleCac);
+  $('sc-saved').disabled = !savedDiff;
+  $('sc-saved').title = savedDiff ? 'Load your saved settings' : 'Nothing saved yet. Use Save.';
+  $('undo').disabled = !hist.length;
+}
+
+/* ---------- commit / history ---------- */
+let timer = null;
+function changed(commit) {
+  clearTimeout(timer);
+  timer = setTimeout(() => { recompute(); if (commit) pushHist(); persist(); }, commit ? 0 : 90);
+  markChanged(); scenChips();
+}
+function pushHist() {
+  const now = snap();
+  if (now !== lastCommit) { hist.push(lastCommit); if (hist.length > 60) hist.shift(); lastCommit = now; }
+  scenChips();
+}
+function undo() {
+  if (!hist.length) return;
+  const h = JSON.parse(hist.pop()); S = h.S; scen = h.scen; lastCommit = snap();
+  syncInputs(); recompute(); persist();
+}
+function persist() {
+  store.set({ v: 1, cur: diff(S), saved: savedDiff, scen });
+}
+function commitAfter(fn) {
+  const prev = lastCommit; fn(); lastCommit = snap();
+  if (prev !== lastCommit) { hist.push(prev); if (hist.length > 60) hist.shift(); }
+  syncInputs(); recompute(); persist();
+}
+function applyScenario(key) {
+  if (key === 'saved' && !savedDiff) return;
+  commitAfter(() => {
+    const o = S.obj; S = key === 'saved' ? fromDiff(savedDiff) : presetState(key); S.obj = o; scen = key;
+  });
+}
+
+/* ---------- tooltip ---------- */
+const tip = $('tip'); let tipFor = null, tipAt = 0;
+function showTip(btn) {
+  const k = btn.dataset.tipk; if (tipFor !== btn) tipAt = Date.now(); tipFor = btn;
+  if (k && TIPS[k]) tip.innerHTML = TIPS[k]; else tip.textContent = btn.dataset.tip || '';
+  tip.classList.add('on');
+  const r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  let y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('on'); tipFor = null; }
+document.addEventListener('mouseover', e => { const b = e.target.closest('.i'); if (b) showTip(b); else if (tipFor && !e.target.closest('#tip')) hideTip(); });
+document.addEventListener('focusin', e => { const b = e.target.closest('.i'); if (b) showTip(b); else hideTip(); });
+document.addEventListener('click', e => { const b = e.target.closest('.i'); if (b) { e.preventDefault(); e.stopPropagation(); if (tipFor === b && Date.now() - tipAt > 450) hideTip(); else showTip(b); } else if (!e.target.closest('#tip')) hideTip(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); closeShare(); } });
+addEventListener('scroll', hideTip, { passive: true });
+
+/* ---------- compute + render ---------- */
+let chart = null;
+function recompute() {
+  R = E.simulate(S);
+  SOL = E.solve(S);
+  renderAnswer(); renderKPIs(); renderChart(); renderUE(); renderLTV(); renderPL(); renderSens(); renderDrawerBits(); renderLive();
+}
+
+function renderAnswer() {
+  const o = S.obj, s = SOL, ans = $('answer'), sub = $('answerSub'), lv = $('levers'), use = $('useBudget');
+  const tgt = o.mode === 'loss' ? usdK(-o.lossCap) : o.mode === 'profit' ? (o.profitMode === 'pct' ? o.profitPct + '% of revenue' : usdK(o.profitUsd)) : '$0';
+  const bm = s.beMonth != null ? MON[s.beMonth] : null;
+  const best = `The best FY2027 result is ${fig(s.best, usdK)} at ${fig(s.bestB, usdK)} of media.`;
+  lv.hidden = true; use.hidden = true; ans.classList.remove('no');
+  if (s.feasible) {
+    const B = s.budget;
+    if (o.mode === 'loss') {
+      if (s.capped) { ans.innerHTML = `Any budget up to ${fig(1e6, usdK)} keeps the loss inside ${fig(-o.lossCap, usdK)}.`; sub.innerHTML = best; }
+      else { ans.innerHTML = `Max media budget: ${fig(B, usdK)}. FY2027 operating loss: ${fig(s.op, usdK)}.`;
+        sub.innerHTML = `Spend more than this and the loss passes the cap. ${best}`; }
+    } else if (o.mode === 'be' && o.beBasis !== 'op') {
+      ans.innerHTML = `Max media budget: ${fig(B, usdK)}. Contribution after media (CM3): ${fig(s.cm3, usdK)}.`;
+      sub.innerHTML = `Up to this budget, media pays for itself within FY2027. Operating income at this budget: ${fig(s.op, usdK)}, after overhead and launch costs. ${bm ? `First month with positive operating income: <b>${bm}</b>.` : 'No month has positive operating income.'}`;
+    } else {
+      const lab = o.mode === 'be' ? 'Break-even media budget' : 'Media budget needed';
+      ans.innerHTML = `${lab}: ${fig(B, usdK)}. FY2027 operating income: ${fig(s.op, usdK)}.`;
+      sub.innerHTML = `${s.capped ? `Any budget from ${fig(s.min, usdK)} up works.` : `It works from ${fig(s.min, usdK)} to ${fig(s.max, usdK)}.`} ${bm ? `First month with positive operating income: <b>${bm}</b>.` : ''} ${best}`;
+    }
+    if (Math.abs(B - S.budget) >= 500 && !(o.mode === 'loss' && s.capped)) { use.hidden = false; use.textContent = `Use ${usdK(B)} as my plan`; use.dataset.b = Math.round(B / 1000) * 1000; }
+  } else {
+    ans.classList.add('no');
+    const what = o.mode === 'loss' ? `keeps the loss inside ${fig(-o.lossCap, usdK)}` : o.mode === 'be' ? (o.beBasis === 'op' ? 'breaks even on the full P&L' : 'pays for itself within FY2027') : `reaches a ${tgt} profit`;
+    ans.innerHTML = `No budget ${what} in FY2027.`;
+    sub.innerHTML = o.mode === 'loss' ? `Fixed costs alone are ${fig(-R.fixed, usdK)}, and media doesn't earn back enough to close the gap. ${best} Any one of these would get there:` : `Each extra media dollar returns less than a dollar of contribution within FY2027. ${best} Any one of these would get there:`;
+    const L = s.levers || {}; const items = [];
+    if (L.cac) items.push(`<div class="lever"><div class="k">Blended channel CAC</div><div class="v">${L.cac.need != null ? usd(L.cac.need) + ' or less' : 'No CAC gets there'}</div><div class="n">Now ${usd(L.cac.now)} at steady state</div></div>`);
+    if (L.aov) items.push(`<div class="lever"><div class="k">First-order AOV</div><div class="v">${L.aov.need != null ? usd(L.aov.need) + ' or more' : 'Not within 6x'}</div><div class="n">Now ${usd(L.aov.now)}</div></div>`);
+    if (L.overhead) items.push(`<div class="lever"><div class="k">Overhead ceiling</div><div class="v">${L.overhead.need != null ? usd(L.overhead.need) + ' a month' : "Overhead can't close it"}</div><div class="n">Now ${usd(L.overhead.now)} a month on average</div></div>`);
+    lv.innerHTML = items.join(''); lv.hidden = !items.length;
+  }
+}
+
+function renderKPIs() {
+  const t = R.T;
+  const k = [
+    ['Revenue', usd(t.R), 'Merchandise, April to December. Shipping customers pay is a pass-through and not counted.'],
+    ['Orders', nf0.format(t.orders), `${nf0.format(t.firstOrders)} first orders and ${nf0.format(t.repeatOrders)} repeat orders.`],
+    ['New customers', nf0.format(t.newC), `${nf0.format(t.paid)} from paid media and ${nf0.format(t.organic)} organic and owned.`],
+    ['Blended AOV', usd(t.aov), 'Revenue ÷ all orders, first and repeat, including add-ons.'],
+    ['Contribution margin', pct(t.cmPct), 'CM2 ÷ revenue: after dealer cost, freight Doorstep pays, damage, returns, payments and service, before media.'],
+    ['Media spend', usd(t.spend), `Paid CAC averages ${usd(t.cac)} across the year.`],
+    ['Operating income', usd(t.op), 'CM2 minus media, overhead and one-off launch costs.'],
+    ['Break-even month', R.beMonth != null ? MON[R.beMonth] : 'None', 'The first month in which operating income is positive. None means no month in FY2027 turns positive at your plan.']
+  ];
+  $('kpis').innerHTML = k.map(([l, v, tp], i) => `<div class="kpi"><div class="k">${l} <button type="button" class="i" data-tip="${esc(tp)}" aria-label="About ${l}">i</button></div><div class="v${(i === 6 && isNeg(t.op)) ? ' neg' : ''}">${v}</div></div>`).join('');
+}
+
+/* chart */
+function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function niceMax(v) { const steps = [250000, 300000, 400000, 500000, 600000, 800000, 1000000]; return steps.find(s => s >= v) || 1000000; }
+function objectiveMarkers() {
+  const out = [];
+  const objs = [
+    { mode: 'loss', label: 'Loss cap' },
+    { mode: 'be', label: 'Break-even' },
+    { mode: 'profit', label: 'Profit target' }
+  ];
+  objs.forEach(ob => {
+    const o = Object.assign({}, S.obj, { mode: ob.mode });
+    const s = ob.mode === S.obj.mode ? SOL : E.solve(S, o, { noLevers: true });
+    if (!s.feasible || (ob.mode === 'loss' && s.capped)) return;
+    const cm3 = ob.mode === 'be' && o.beBasis !== 'op';
+    out.push({ x: s.budget, y: cm3 ? s.cm3 : s.op, label: `${ob.label}: ${usdK(s.budget)}`, sel: ob.mode === S.obj.mode });
+  });
+  return out;
+}
+let CH = null;
+const overlay = {
+  id: 'overlay',
+  afterDatasetsDraw(c) {
+    if (!CH) return;
+    const { ctx, chartArea: a, scales: { x, y } } = c, col = CH.col;
+    ctx.save();
+    if (CH.target != null && CH.target >= y.min && CH.target <= y.max) {
+      const ty = y.getPixelForValue(CH.target);
+      ctx.strokeStyle = col.amber; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(a.left, ty); ctx.lineTo(a.right, ty); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const act = c.tooltip && c.tooltip.getActiveElements && c.tooltip.getActiveElements();
+    if (act && act.length) {
+      const px = act[0].element.x;
+      ctx.strokeStyle = col.mute; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+    }
+    const placed = [];
+    CH.pins.filter(p => p.x <= x.max && p.y >= y.min && p.y <= y.max).sort((p, q) => (q.sel ? 1 : 0) - (p.sel ? 1 : 0)).forEach(p => {
+      const px = x.getPixelForValue(p.x), py = y.getPixelForValue(p.y);
+      const r = p.sel ? 7 : 5.5;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+      if (p.kind === 'plan') { ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = col.ink; ctx.stroke(); }
+      else { ctx.fillStyle = p.kind === 'best' ? col.moss : col.amber; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+      ctx.font = (p.sel ? '600 ' : '500 ') + '12.5px "DM Sans", system-ui, sans-serif';
+      const tw = ctx.measureText(p.label).width + 8, th = 17;
+      const cands = [[px + 10, py - 22], [px + 10, py + 6], [px - tw - 10, py - 22], [px - tw - 10, py + 6], [px - tw / 2, py - 34], [px - tw / 2, py + 16], [px + 10, py - 42], [px + 10, py + 26]];
+      let pos = null;
+      for (const [lx0, ly0] of cands) {
+        const lx = Math.min(Math.max(lx0, a.left + 2), a.right - tw - 2), ly = Math.min(Math.max(ly0, a.top + 2), a.bottom - th - 2);
+        if (!placed.some(b => lx < b.x + b.w + 4 && lx + tw + 4 > b.x && ly < b.y + b.h + 2 && ly + th + 2 > b.y)) { pos = [lx, ly]; break; }
+      }
+      if (!pos) return;
+      placed.push({ x: pos[0], y: pos[1], w: tw, h: th });
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(pos[0], pos[1], tw, th);
+      ctx.fillStyle = col.ink; ctx.textBaseline = 'middle'; ctx.fillText(p.label, pos[0] + 4, pos[1] + th / 2 + 0.5);
+    });
+    ctx.restore();
+  }
+};
+function renderChart() {
+  if (!window.Chart) { $('chartFail').hidden = false; return; }
+  $('chartFail').hidden = true;
+  const marks = objectiveMarkers();
+  const far = Math.max(S.budget, SOL.bestB || 0, ...marks.map(m => m.x));
+  const xmax = far > 230000 ? niceMax(far * 1.12) : 250000;
+  const pts = E.curve(S, xmax, 100);
+  const col = { forest: cssv('--forest'), moss: cssv('--moss'), amber: cssv('--amber'), clay: cssv('--clay'), mute: cssv('--mute'), line: cssv('--line'), ink: cssv('--ink'), fog: cssv('--fog') };
+  const o = S.obj;
+  const target = o.mode === 'loss' ? -o.lossCap : o.mode === 'profit' ? (o.profitMode === 'pct' ? null : o.profitUsd) : 0;
+  const pins = marks.map(m => ({ x: m.x, y: m.y, label: m.label, kind: 'obj', sel: m.sel }));
+  if (SOL.bestB != null) pins.push({ x: SOL.bestB, y: SOL.best, label: `Best: ${usdK(SOL.best)}`, kind: 'best' });
+  pins.push({ x: S.budget, y: R.T.op, label: `Your plan: ${usdK(S.budget)}`, kind: 'plan' });
+  CH = { col, target, pins };
+  const data = {
+    datasets: [
+      { label: 'Operating income', data: pts.map(p => ({ x: p.b, y: p.op })), borderColor: col.forest, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: 0,
+        fill: { target: { value: 0 }, below: 'rgba(226,120,95,0.16)', above: 'rgba(63,107,49,0.07)' } },
+      { label: 'Contribution after media (CM3)', data: pts.map(p => ({ x: p.b, y: p.cm3 })), borderColor: col.moss, borderWidth: 2, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 4, tension: 0, fill: false }
+    ]
+  };
+  const ys = pts.flatMap(p => [p.op, p.cm3]).concat(pins.map(p => p.y));
+  if (target != null) ys.push(target);
+  const opts = {
+    responsive: true, maintainAspectRatio: false, animation: false, parsing: false, normalized: true,
+    interaction: { mode: 'index', intersect: false },
+    layout: { padding: { top: 8, right: 12 } },
+    scales: {
+      x: { type: 'linear', min: 0, max: xmax, border: { color: col.line }, grid: { display: false },
+        ticks: { color: col.mute, font: { family: 'DM Sans', size: 12 }, maxTicksLimit: 8, callback: v => usdK(v) },
+        title: { display: true, text: 'FY2027 media budget', color: col.mute, font: { family: 'DM Sans', size: 12 } } },
+      y: { suggestedMin: Math.min(...ys), suggestedMax: Math.max(0, ...ys), grace: '8%', border: { display: false },
+        grid: { color: c => c.tick.value === 0 ? col.mute : col.line, lineWidth: c => c.tick.value === 0 ? 1.2 : 1 },
+        ticks: { color: col.mute, font: { family: 'DM Sans', size: 12 }, maxTicksLimit: 7, callback: v => usdK(v) } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: col.forest, titleColor: '#fff', bodyColor: col.fog, borderColor: '#25392d', borderWidth: 1, padding: 10, cornerRadius: 10,
+        titleFont: { family: 'DM Sans', weight: '600', size: 13 }, bodyFont: { family: 'JetBrains Mono', size: 12.5 }, displayColors: false,
+        callbacks: { title: it => 'Media budget ' + usdK(it[0].parsed.x), label: it => ` ${it.datasetIndex ? 'CM3' : 'Operating income'}: ${usd(it.parsed.y)}` } }
+    }
+  };
+  if (chart) { chart.data = data; chart.options = opts; chart.update('none'); }
+  else chart = new Chart($('mchart'), { type: 'line', data, options: opts, plugins: [overlay] });
+  // channel check
+  const chs = R.channels.map((c, i) => {
+    let st = '<span class="st na">No benchmark yet</span>';
+    if (c.roas != null && c.bench) {
+      const r = c.roas / c.bench;
+      st = r < 0.7 ? `<span class="st tight">Below benchmark ${nf1.format(c.bench)}</span>` : r > 1.3 ? `<span class="st tight">Above benchmark ${nf1.format(c.bench)}</span>` : `<span class="st fit">In line with ${nf1.format(c.bench)}</span>`;
+    }
+    return `<span class="chrow"><b>${i ? 'ChatGPT Ads' : 'Google'}</b> CAC <span class="fig">${usd(c.cac)}</span> · ROAS <span class="fig">${c.roas != null ? nf1.format(c.roas) : '–'}</span> ${st}</span>`;
+  });
+  $('chcheck').innerHTML = `<span class="t">Channel check <button type="button" class="i" data-tip="Average CAC and implied ROAS for each channel across FY2027 at your plan. ROAS is first-order revenue from the channel's paid customers ÷ its spend. Google is checked against about 6.1 ROAS for home and furniture (Shopify); anything more than 30% away is flagged.">i</button></span>${chs.join('')}`;
+}
+
+/* unit economics */
+function status(cac, max) {
+  if (max <= 0) return '<span class="st block">Blocks</span>';
+  const r = cac / max;
+  return r <= 0.8 ? '<span class="st fit">Fits</span>' : r <= 1 ? '<span class="st tight">Tight</span>' : '<span class="st block">Blocks</span>';
+}
+function renderUE() {
+  const U = R.U, tot = R.T.byType.reduce((s, x) => s + x.orders, 0) || 1;
+  $('tlist').innerHTML = U.map((u, i) => `<button type="button" class="tbtn2" data-type="${i}" aria-pressed="${i === selType}"><span class="n">${u.name}</span>${status(R.typeCAC[i], u.cm2)}<span class="m">Can pay up to <span class="fig">${usd(u.cm2)}</span> CAC · CAC now <span class="fig">${usd(R.typeCAC[i])}</span> · ${nf0.format(R.T.byType[i].orders)} orders (${nf0.format(R.T.byType[i].orders / tot * 100)}%)</span></button>`).join('');
+  const u = U[selType], cac = R.typeCAC[selType];
+  const steps = [
+    { l: 'Retail price', v: u.R, k: 'tot', t: `AOV ${usd(u.aov)}${u.styleRev ? ` + styling add-ons ${usd(u.styleRev)}` : ''}${u.styleDisc ? ` − bundle discount ${usd(u.styleDisc)}` : ''}${u.truckRev ? ` + build-your-truck ${usd(u.truckRev)}` : ''}. These are per-order averages. Shipping the customer pays (${usd(u.Fc)}) is a pass-through and not counted.` },
+    { l: 'Dealer cost', v: -u.C, t: `${S.dealer}% of retail on MAP items and ${S.styleCost}% on styling items.` },
+    { l: 'Freight Doorstep pays', v: -u.Fd, t: `Freight for this order is ${usd(u.F)}${u.ltl ? ' by LTL' : ' by parcel'}. Doorstep pays ${S.payShare}% of it and the customer pays the rest.` },
+    { l: 'CM1', v: u.cm1, k: 'sub', t: 'Revenue minus dealer cost and the freight Doorstep pays.' },
+    { l: 'Damage', v: -u.dmg, t: `${nf2.format(u.L * S.dmg / 100)} expected damage incidents per order, resolved by discount, part or replacement.` },
+    { l: 'Returns', v: -u.ret, t: `${nf2.format(u.L * S.ret / 100)} expected returned line items per order: refund minus vendor credit, plus return freight.` },
+    { l: 'Payments', v: -u.pay, t: 'Card and buy-now-pay-later fees on everything the customer pays, plus chargebacks.' },
+    { l: 'Service', v: -u.svc, t: `$${S.svcOrder} per order plus $${S.svcInc} per damage or return incident.` },
+    { l: 'CM2', v: u.cm2, k: 'sub', t: 'Contribution before media. This is the most this order type can pay to win a customer on the first order.' },
+    { l: 'CAC', v: -cac, t: `FY2027 average CAC for a customer whose first order is this type: the year's blended base CAC × ${S.typeMult[selType]}x for this type.` },
+    { l: 'Profit after CAC', v: u.cm2 - cac, k: 'tot', t: 'First-order CM2 minus CAC. Repeat orders come on top; see LTV:CAC.' }
+  ];
+  let run = 0; const bars = [];
+  steps.forEach(s => {
+    if (s.k === 'tot' && s.l === 'Retail price') { bars.push([0, s.v]); run = s.v; }
+    else if (s.k) bars.push([0, s.v]);
+    else { bars.push([run + s.v, run]); run += s.v; }
+  });
+  const lo = Math.min(0, ...bars.flat()), hi = Math.max(...bars.flat()), span = hi - lo || 1;
+  const P = v => (v - lo) / span * 100;
+  $('wfCard').innerHTML = `<div class="wfhead"><h3>${u.name}</h3><span class="mute">Per first order, FY2027 average CAC</span></div>
+    <div class="wf">${steps.map((s, i) => { const [a, b] = bars[i]; const l = P(Math.min(a, b)), w = Math.max(0.6, P(Math.max(a, b)) - l);
+      const cls = s.k === 'tot' ? (s.l === 'Retail price' ? 'tot' : (s.v >= 0 ? 'tot pos' : 'tot bad')) : s.k === 'sub' ? (s.v >= 0 ? 'sub' : 'sub bad') : '';
+      return `<div class="wfr ${cls}"><span class="l">${s.l} <button type="button" class="i" data-tip="${esc(s.t)}" aria-label="About ${s.l}">i</button></span><span class="tr">${lo < 0 ? `<i class="zero" style="left:${P(0)}%"></i>` : ''}<i class="b" style="left:${l}%;width:${w}%"></i></span><span class="v${isNeg(s.v) ? ' neg' : ''}">${s.k || s.v === 0 ? usd(s.v) : '−' + usd(-s.v)}</span></div>`; }).join('')}</div>
+    <div class="maxcac"><span>Highest CAC it can pay on the first order</span><span class="fig">${usd(u.cm2)}</span><span class="mute">CAC now</span><span class="fig">${usd(cac)}</span>${status(cac, u.cm2)}<button type="button" class="i" data-tip="Fits: CAC is at most 80% of first-order CM2. Tight: between 80% and 100%. Blocks: CAC is more than the first order earns, so the customer only pays back through repeats.">i</button></div>
+    <p class="note" style="margin-top:10px">MAP floor: ${u.mapOK ? `holds. The order prices at ${usd(u.R)} against MAP items of ${usd(u.mapFloor)}.` : `<b class="neg">fails</b>. The order prices below its MAP items.`}</p>`;
+}
+
+/* LTV */
+function ratioSt(x) { return x == null ? '<span class="st na">n/a</span>' : x >= 3 ? '<span class="st fit">Fits</span>' : x >= 1 ? '<span class="st tight">Tight</span>' : '<span class="st block">Blocks</span>'; }
+function renderLTV() {
+  const shares = [S.homeShare, 100 - S.homeShare];
+  $('ltv').innerHTML = R.segments.map((g, s) => {
+    const mx = Math.max(g.ltv36, g.cac, 1);
+    const row = (l, v, c) => `<div class="lrow${c ? ' c' : ''}"><span>${l}</span><span class="tr"><i class="b" style="width:${Math.max(0, v) / mx * 100}%"></i></span><span class="v${isNeg(v) ? ' neg' : ''}">${usd(v)}</span></div>`;
+    return `<div class="card"><div class="lh"><div><h3>${g.name}</h3><span class="mute">${shares[s]}% of new customers · ${nf0.format(g.newC)} in FY2027</span></div>${ratioSt(g.r36x)}</div>
+      <div class="big">${mult(g.r12x)} <small>12-month LTV:CAC</small></div>
+      <div class="mute" style="font-size:14px">${mult(g.r36x)} at 36 months</div>
+      <div class="lrows">${row('First-order CM2', g.firstCM2)}${row('12-month LTV', g.ltv12)}${row('36-month LTV', g.ltv36)}${row('CAC', g.cac, 1)}</div>
+      <div class="lfoot"><span>Payback: <b>${g.payback ? (g.payback === 1 ? 'first order' : 'month ' + g.payback) : 'not within 36 months'}</b></span><span>Repeat order CM2: <b>${usd(g.repCM2)}</b></span>
+      <button type="button" class="i" data-tip="LTV is first-order CM2 plus expected repeat CM2 over 12 and 36 months, with no discounting. CAC is this segment's FY2027 average paid CAC, weighted by its order mix. Payback is the month in which cumulative CM2 covers CAC. Fits: 3x or better at 36 months. Tight: 1x to 3x. Blocks: under 1x.">i</button></div></div>`;
+  }).join('');
+}
+
+/* P&L */
+const PL_ROWS = [
+  ['New customers, paid', 'paid', 'n', 'Media spend ÷ effective CAC, channel by channel.'],
+  ['New customers, organic', 'organic', 'n', 'Paid new customers × the month\'s organic and owned lift.'],
+  ['First orders', 'firstOrders', 'n'],
+  ['Repeat orders', 'repeatOrders', 'n', 'From earlier customers, spread evenly from each customer\'s third month.'],
+  ['gap'],
+  ['Revenue', 'R', 'm', 'Merchandise revenue: AOV plus styling add-ons and build-your-truck items, less the bundle discount.'],
+  ['Dealer cost', 'C', 'c'],
+  ['Freight Doorstep pays', 'Fd', 'c'],
+  ['CM1', 'cm1', 'sub'],
+  ['Damage', 'dmg', 'c'],
+  ['Returns', 'ret', 'c'],
+  ['Payments', 'pay', 'c'],
+  ['Service', 'svc', 'c'],
+  ['CM2', 'cm2', 'sub'],
+  ['Media', 'spend', 'c', 'Paid media this month: the budget × the month\'s share of the spend curve.'],
+  ['CM3', 'cm3', 'sub'],
+  ['Overhead', 'overhead', 'c'],
+  ['One-off launch costs', 'launch', 'c'],
+  ['Operating income', 'op', 'op'],
+  ['Cumulative operating income', 'cum', 'm'],
+  ['gap'],
+  ['Memo: shipping paid by customers', 'Fc', 'memo', 'Freight the customer pays at checkout. It passes straight through to the carrier, so it isn\'t revenue.'],
+  ['Memo: blended paid CAC', 'cac', 'memo']
+];
+function plCell(r, v) {
+  if (r[2] === 'n') return nf0.format(v);
+  if (r[1] === 'cac') return v == null ? '–' : usd(v);
+  if (r[2] === 'c') return v ? usd(-v) : '$0';
+  return usd(v);
+}
+function renderPL() {
+  const M = R.months, T = R.T;
+  const fy = r => r[1] === 'cum' ? M[M.length - 1].cum : r[1] === 'cac' ? T.cac : T[r[1]];
+  const head = `<thead><tr><th>FY2027</th>${MON.map(m => `<th>${m}</th>`).join('')}<th class="fy">Total</th></tr></thead>`;
+  const body = PL_ROWS.map(r => {
+    if (r[0] === 'gap') return '<tr class="gap"><td colspan="11"></td></tr>';
+    const cls = r[2] === 'sub' ? 'sub' : r[2] === 'op' ? 'op sub' : r[2] === 'memo' ? 'memo' : '';
+    const val = (v, fy) => { const s = plCell(r, v); const neg = r[2] !== 'c' && r[2] !== 'n' && typeof v === 'number' && isNeg(v); const c = [fy ? 'fy' : '', neg ? 'neg' : ''].filter(Boolean).join(' '); return `<td${c ? ` class="${c}"` : ''}>${s}</td>`; };
+    const lbl = r[3] ? `<span class="lbl">${r[0]} <button type="button" class="i" data-tip="${esc(r[3])}" aria-label="About ${r[0]}">i</button></span>` : r[0];
+    return `<tr class="${cls}"><td>${lbl}</td>${M.map(m => val(m[r[1]])).join('')}${val(fy(r), 1)}</tr>`;
+  }).join('');
+  $('pl').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+function csv() {
+  const M = R.months, T = R.T, q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const lines = [['Line', ...MON, 'FY2027'].join(',')];
+  PL_ROWS.filter(r => r[0] !== 'gap').forEach(r => {
+    const sign = r[2] === 'c' ? -1 : 1;
+    const v = x => x == null ? '' : (r[2] === 'n' ? x.toFixed(1) : (sign * x).toFixed(2));
+    const fy = r[1] === 'cum' ? M[M.length - 1].cum : r[1] === 'cac' ? T.cac : T[r[1]];
+    lines.push([q(r[0]), ...M.map(m => v(m[r[1]])), v(fy)].join(','));
+  });
+  return lines.join('\n');
+}
+
+/* sensitivity */
+function renderSens() {
+  const sv = E.sensitivity(S);
+  const vals = sv.rows.flatMap(r => [r.down, r.up]).concat(sv.base);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.32 || 1000; lo -= pad; hi += pad;
+  const P = v => (v - lo) / (hi - lo) * 100, c = P(sv.base);
+  $('sens').innerHTML = `<div class="axis"><i class="ctr" style="left:${c}%"></i><span style="position:absolute;left:${c}%;transform:translateX(-50%);background:var(--card);padding:0 6px;white-space:nowrap">Your plan ${usdK(sv.base)}</span></div>` +
+    sv.rows.map(r => {
+      const bar = v => { const l = Math.min(P(v), c), w = Math.abs(P(v) - c); return `<i class="b ${v >= sv.base ? 'up' : 'dn'}" style="left:${l}%;width:${Math.max(w, 0.4)}%"></i>`; };
+      const pts = [[r.down, '−20%'], [r.up, '+20%']].sort((a, b) => a[0] - b[0]);
+      const L = Math.min(P(pts[0][0]), c), Rr = Math.max(P(pts[1][0]), c);
+      return `<div class="sr"><span class="l">${r.label}<span class="vals">−20%: ${usdK(r.down)} · +20%: ${usdK(r.up)}</span></span><span class="tr"><i class="ctr" style="position:absolute;top:0;bottom:0;left:${c}%;border-left:1px solid var(--ink)"></i>${bar(r.down)}${bar(r.up)}<span class="tx" style="right:calc(${100 - L}% + 6px)">${pts[0][1]} ${usdK(pts[0][0])}</span><span class="tx" style="left:calc(${Rr}% + 6px)">${pts[1][1]} ${usdK(pts[1][0])}</span></span></div>`;
+    }).join('') + `<p class="note" style="margin-top:6px">Moss bars raise operating income and clay bars lower it. "Repeat rates" moves both segments' 12- and 36-month rates; "Overhead" moves both monthly totals.</p>`;
+}
+
+/* drawer extras */
+function renderDrawerBits() {
+  const w = S.curve.map(v => Math.max(0, +v || 0)), sw = w.reduce((a, b) => a + b, 0) || 1, mx = Math.max(...w) || 1;
+  w.forEach((v, i) => { $('cvb-' + i).style.height = (v / mx * 100) + '%'; $('cvu-' + i).textContent = usdK(R.months[i].spend); });
+  $('ch1share').textContent = (100 - S.ch[0].share) + '%';
+  $('strShare').textContent = (100 - S.homeShare) + '%';
+  R.channels.forEach((c, i) => { $('roas-' + i).innerHTML = c.roas != null ? `<span class="mono">${nf1.format(c.roas)}</span> ${c.bench ? (Math.abs(c.roas / c.bench - 1) > 0.3 ? `<span class="st tight">vs ${c.bench}</span>` : `<span class="st fit">vs ${c.bench}</span>`) : '<span class="st na">no benchmark</span>'}` : '–'; });
+  [0, 1].forEach(s => ['mixA', 'mixD'].forEach(p => {
+    const v = S.seg[s][p].map(x => Math.max(0, +x || 0)), t = v.reduce((a, b) => a + b, 0) || 1;
+    $(`mb-${s}-${p}`).innerHTML = v.map((x, i) => x ? `<i style="width:${x / t * 100}%;background:${MIXC[i]}" title="${TYPE_SHORT[i]} ${Math.round(x / t * 100)}%"></i>` : '').join('');
+  }));
+  const ok = R.U.every(u => u.mapOK);
+  $('mapCheck').textContent = ok ? 'MAP floor check: every order type prices at or above the sum of its MAP items.' : 'MAP floor check: an order type prices below its MAP items.';
+  const g = (id, t) => { const el = $('gist-' + id); if (el) el.textContent = t; };
+  g('mkt', `${usdK(S.budget)} budget · Google ${usd(S.ch[0].cac)}, ChatGPT ${usd(S.ch[1].cac)} CAC`);
+  g('cust', `${S.homeShare}% home shoppers · repeat ${S.seg[0].r12}% and ${S.seg[1].r12}% in 12 months`);
+  g('types', `AOV ${S.types.map(t => usdK(t.aov)).join(' / ')}`);
+  g('cost', `Dealer cost ${S.dealer}% of retail`);
+  g('freight', `Doorstep pays ${S.payShare}% · $${S.ltlRate}/CF, ${S.minCF} CF minimum`);
+  g('dmg', `Damage ${S.dmg}% · returns ${S.ret}% per line item`);
+  g('pay', `${S.card}% + $${(+S.cardFix).toFixed(2)} · service $${S.svcOrder} per order`);
+  g('oh', `${usd(S.ohEarly)} a month, ${usd(S.ohLate)} from October`);
+}
+function renderLive() {
+  const t = R.T, s = SOL;
+  const ans = s.feasible ? (S.obj.mode === 'loss' && s.capped ? 'Any budget up to $1M' : usdK(s.budget)) : 'No budget works';
+  const lab = { loss: 'Max budget within loss cap', be: S.obj.beBasis === 'op' ? 'Break-even budget' : 'Max budget that pays for itself', profit: 'Budget for profit target' }[S.obj.mode];
+  $('live').innerHTML = `<span>Operating income <b class="${isNeg(t.op) ? 'neg' : ''}">${usd(t.op)}</b></span><span>Revenue <b>${usdK(t.R)}</b></span><span>CM% <b>${pct(t.cmPct)}</b></span><span>${lab} <b>${ans}</b></span><a href="#top-answer">Back to the answer</a>`;
+}
+
+/* ---------- events ---------- */
+function readVal(el) {
+  if (el.type === 'checkbox') return el.checked;
+  if (el.tagName === 'SELECT') return el.value === '1';
+  const v = parseFloat(el.value); return isFinite(v) ? v : null;
+}
+$('groups').addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.k) return;
+  const v = readVal(el); if (v === null) return;
+  set(S, el.dataset.k, v);
+  if (el.dataset.k === 'ch.0.share') S.ch[1].share = 100 - v;
+  if (el.dataset.k === 'budget') { syncBudget(); }
+  changed(el.type === 'checkbox' || el.tagName === 'SELECT');
+});
+$('groups').addEventListener('change', e => { if (e.target.dataset.k) { syncInputs(); pushHist(); persist(); } });
+$('groups').addEventListener('click', e => {
+  const r = e.target.closest('[data-reset]'); if (!r) return;
+  const k = r.dataset.reset; set(S, k, get(baseline(), k)); if (k === 'ch.0.share') S.ch[1].share = 100 - S.ch[0].share;
+  syncInputs(); changed(true);
+});
+function syncBudget() { $('budgetRange').max = Math.max(250000, Math.ceil(S.budget / 50000) * 50000); $('budgetRange').value = S.budget; if (document.activeElement !== $('budgetNum')) $('budgetNum').value = S.budget; const f = $('f-budget'); if (f && document.activeElement !== f) f.value = S.budget; }
+$('budgetRange').addEventListener('input', e => { S.budget = +e.target.value; syncBudget(); changed(false); });
+$('budgetRange').addEventListener('change', () => { pushHist(); persist(); });
+$('budgetNum').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isFinite(v)) return; S.budget = Math.min(1e6, Math.max(0, v)); syncBudget(); changed(false); });
+$('budgetNum').addEventListener('change', () => { $('budgetNum').value = S.budget; pushHist(); persist(); });
+document.querySelectorAll('.seg [data-mode]').forEach(b => b.addEventListener('click', () => { S.obj.mode = b.dataset.mode; syncInputs(); changed(true); }));
+document.querySelector('.seg').addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const m = ['loss', 'be', 'profit'], i = m.indexOf(S.obj.mode), n = m[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+  S.obj.mode = n; syncInputs(); changed(true); $('ob-' + n).focus();
+});
+$('lossCap').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) { S.obj.lossCap = v; changed(false); } });
+$('beBasis').addEventListener('change', e => { S.obj.beBasis = e.target.value; changed(true); });
+$('profitMode').addEventListener('change', e => { S.obj.profitMode = e.target.value; syncInputs(); changed(true); });
+$('profitVal').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isFinite(v)) return; if (S.obj.profitMode === 'pct') S.obj.profitPct = v; else S.obj.profitUsd = v; changed(false); });
+['lossCap', 'profitVal'].forEach(id => $(id).addEventListener('change', () => { pushHist(); persist(); }));
+$('useBudget').addEventListener('click', e => { const b = Math.min(1e6, +e.currentTarget.dataset.b); commitAfter(() => { S.budget = b; }); toast(`Plan set to ${usdK(S.budget)} of media`); });
+document.querySelectorAll('.scen .chip').forEach(c => c.addEventListener('click', () => applyScenario(c.dataset.scen)));
+$('undo').addEventListener('click', undo);
+$('save').addEventListener('click', () => { savedDiff = diff(S); scen = 'saved'; lastCommit = snap(); persist(); syncInputs(); toast('Saved in this browser. Use Share to send it to someone.'); });
+$('resetAll').addEventListener('click', () => commitAfter(() => { const o = S.obj; S = baseline(); S.obj = o; }));
+$('tlist').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (b && !e.target.closest('.i')) { selType = +b.dataset.type; renderUE(); } });
+
+/* share codes */
+function encode() { return 'DS1.' + btoa(unescape(encodeURIComponent(JSON.stringify(diff(S))))); }
+function decode(code) { const s = code.trim().replace(/^DS1\./, ''); return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+let lastFocus = null;
+function openShare() { lastFocus = document.activeElement; $('shareCode').value = encode(); $('loadCode').value = ''; $('loadMsg').textContent = ''; $('shareDlg').classList.add('on'); $('copyCode').focus(); }
+function closeShare() { if (!$('shareDlg').classList.contains('on')) return; $('shareDlg').classList.remove('on'); if (lastFocus) lastFocus.focus(); }
+$('share').addEventListener('click', openShare);
+$('closeShare').addEventListener('click', closeShare);
+$('shareDlg').addEventListener('click', e => { if (e.target === $('shareDlg')) closeShare(); });
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) { toast('Copy was blocked. Select the text and copy it by hand.'); }
+}
+$('copyCode').addEventListener('click', () => copy($('shareCode').value, 'Settings code copied'));
+$('applyCode').addEventListener('click', () => {
+  try { const d = decode($('loadCode').value); if (!d || typeof d !== 'object') throw 0; commitAfter(() => { S = fromDiff(d); scen = 'base'; }); closeShare(); toast('Settings loaded'); }
+  catch (e) { $('loadMsg').textContent = "That code didn't read. Check it was copied whole."; }
+});
+$('copyCsv').addEventListener('click', () => copy(csv(), 'P&L copied as CSV. Paste it into a spreadsheet.'));
+let tt = null;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+$('live').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); $('top-answer').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+$('toInputs').addEventListener('click', () => $('inputs').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (chart) chart.update('none'); });
+
+/* optional download */
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const dl = await window.claude.use('downloads');
+    if (!dl) return;
+    $('dlCsv').hidden = false;
+    $('dlCsv').addEventListener('click', async () => {
+      try { await dl.save({ filename: 'Doorstep_FY2027_PnL.csv', data: new Blob([csv()], { type: 'text/csv' }) }); }
+      catch (e) { toast("The download didn't go through. Copy CSV works too."); }
+    });
+  } catch (e) {}
+})();
+
+/* ---------- boot ---------- */
+function loadChart() {
+  return new Promise(res => {
+    if (window.Chart) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js';
+    s.onload = res; s.onerror = res; document.head.appendChild(s);
+  });
+}
+function start(hot) {
+  const st = store.get();
+  if (st && st.saved) savedDiff = st.saved;
+  const h = (location.hash || '').slice(1).toLowerCase();
+  if (hot && hot.S) { S = hot.S; scen = hot.scen || 'base'; if (hot.saved) savedDiff = hot.saved; }
+  else if (PRESET_KEYS.includes(h)) { scen = h; S = presetState(h); }
+  else if (st && st.cur) { S = fromDiff(st.cur); scen = st.scen === 'saved' && !savedDiff ? 'base' : (st.scen || 'base'); }
+  lastCommit = snap();
+  buildDrawer();
+  syncInputs();
+  R = E.simulate(S); SOL = E.solve(S);
+  renderAnswer(); renderKPIs(); renderUE(); renderLTV(); renderPL(); renderSens(); renderDrawerBits(); renderLive();
+  loadChart().then(renderChart);
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ S, scen, saved: savedDiff }));
+  let rz = null; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (chart) chart.resize(); }, 120); });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
